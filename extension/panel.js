@@ -47,7 +47,13 @@ $('#close').onclick=()=>{
   if(popup)window.close()
   else chrome.tabs.getCurrent().then(t=>chrome.tabs.remove(t.id))
 }
-$('#expand').onclick=()=>chrome.tabs.create({url:rt.getURL('panel.html')})
+const draftFields=['urls','filename','rate','hash','subdir','when','date','category','search','state']
+$('#expand').onclick=()=>{
+  const fields=Object.fromEntries(draftFields.map(id=>[id,$('#'+id).value]))
+  const expanded=Array.from(rows).filter(([,row])=>row.expanded).map(([id])=>id)
+  const draft={view,fields,expanded,options:$('#options').open,top:$('#taskList').scrollTop}
+  call('expand',{draft})
+}
 $('#library').onclick=()=>call('downloads')
 $('form').addEventListener('invalid',e=>{
   if(e.target.id==='urls')$('#options').open=false
@@ -91,16 +97,7 @@ function rowFor(id) {
   $('button',confirm).onclick=()=>confirm.hidden=true
   $('.danger',confirm).onclick=()=>control('remove',id)
   find('.native').onclick=()=>control('native',id)
-  find('.front').onclick=async()=>{
-    await control('first',id)
-    const current=items.get(id)
-    const rest=Array.from(items).filter(([key])=>key!==id)
-    if(!current)return
-    items.clear()
-    items.set(id,current)
-    for(const [key,j] of rest)items.set(key,j)
-    layout()
-  }
+  find('.front').onclick=()=>control('first',id)
   find('.copy').onclick=async()=>{
     try{
       const url=(await control('urls',id,{ids:[id]}))?.urls?.[0]
@@ -130,16 +127,17 @@ function draw(j) {
   const row=rows.get(j.id)||rowFor(j.id)
   const find=sel=>$(sel,row)
   const {state:s,progress:p}=j
-  const done=s==='complete', failed=s==='failed', locked=s==='saving'||s==='stopping'
+  const done=s==='complete', failed=s==='failed', locked=s==='saving'
   const received=done?p.total:p.received||0
-  const percent=done?'100':p.total?Math.min(100,100*received/p.total).toFixed(1):'0'
+  const full=done || p.total!=null && p.received===p.total && !p.active
+  const percent=full?'100':p.total?Math.min(99.9,100*received/p.total).toFixed(1):'0'
   const size=p.total!=null?BDM.size(received)+' / '+BDM.size(p.total):BDM.size(received)
   const status=done?(j.checked?'校验通过，已保存 ':'已保存 ')+BDM.size(p.total):
     s==='scheduled'?new Date(j.startAt).toLocaleString('zh-CN',{hour12:false}):
-    s==='running'?(p.checking?'校验中':p.mode?BDM.size(p.speed||0)+'/s':'正在连接'):BDM.status[s]
+    s==='running'?(p.checking?'校验中':!p.mode||p.mode==='probe'?'正在连接':BDM.size(p.speed||0)+'/s'):BDM.status[s]
   setText(find('.brief span'),status)
   setText(find('.transfer span'),done||p.total==null&&!received?j.site:size)
-  setText(find('.transfer span:last-child'),p.total||done?percent+'%':'')
+  setText(find('.transfer span:last-child'),p.total||full?percent+'%':'')
   find('.meter i').style.width=percent+'%'
   if(row.expanded&&view==='home') BDM.render(row.metrics,j)
   if(row.dataset.name!==j.name){
@@ -147,6 +145,8 @@ function draw(j) {
     find('b').textContent=j.name
     find('b').title=j.name
   }
+  const restart=done||failed||locked?'':BDM.restartNotice(p)
+  if(find('.cmd').title!==restart)find('.cmd').title=restart
   if(row.dataset.state===s && row.rate===j.speedLimit && row.mode===p.mode && row.error===j.error && row.cached===j.cached)return
   row.dataset.state=s
   row.rate=j.speedLimit
@@ -157,7 +157,6 @@ function draw(j) {
     s==='paused'?'继续':s==='scheduled'?'立即开始':'暂停')
   find('.cmd').hidden=locked
   find('.cmd').disabled=s==='pausing'
-  find('.cmd').title=p.mode==='single'?'单路任务继续时从头下载':''
   find('.front').hidden=s!=='queued'
   find('.native').hidden=!failed || j.checked
   find('.error').hidden=!failed
@@ -196,15 +195,22 @@ function layout() {
 }
 for(const name of ['search','category','state'])$('#'+name).oninput=layout
 function update(m){
-  if(m.reset){
-    for(const [id,j] of items)if(j.state==='complete')update({id})
-    return
+  const updates=m.reset ? Array.from(items.values()).filter(j=>j.state==='complete').map(j=>({id:j.id})) : m.updates
+  let changed=false
+  for(const {id,item} of updates){
+    const old=items.get(id)
+    if(!item){items.delete(id);rows.get(id)?.remove();rows.delete(id)}
+    else {items.set(id,item);draw(item)}
+    if(old?.state!==item?.state||old?.category!==item?.category||old?.name!==item?.name)changed=true
   }
-  const {id,item}=m
-  const old=items.get(id)
-  if(!item){items.delete(id);rows.get(id)?.remove();rows.delete(id)}
-  else {items.set(id,item);draw(item)}
-  if(old?.state!==item?.state||old?.category!==item?.category||old?.name!==item?.name)layout()
+  if(m.first && items.has(m.first)){
+    const first=items.get(m.first), all=Array.from(items)
+    items.clear()
+    items.set(m.first,first)
+    for(const [id,item] of all) items.set(id,item)
+    changed=true
+  }
+  if(changed)layout()
 }
 $('#clear').onclick=()=>control('clear')
 $('#pauseAll').onclick=()=>control('allPause')
@@ -222,6 +228,8 @@ function downloadBlob(blob,name) {
 }
 
 function hidePicker(){
+  const back=archive?'zip':'grab'
+  const wasOpen=!$('#picker').hidden
   pickerVersion++
   pickerAbort?.abort()
   pickerAbort=null
@@ -230,16 +238,22 @@ function hidePicker(){
   entries=[]
   archive=null
   $('#choices').replaceChildren()
+  $('#choices').removeAttribute('aria-busy')
   $('#zip').disabled=false
   $('#grab').disabled=false
+  if(wasOpen)$('#'+back).focus({preventScroll:true})
 }
+if(chrome.inPage) document.addEventListener('bdm-close',()=>{hidePicker();show()})
 function refreshSelection(){
   const visible=entries.filter(x=>!x.node.hidden)
-  const selected=entries.filter(x=>x.check.checked).length
-  $('#selectAll').disabled=!visible.length
-  $('#selectAll').textContent=visible.length&&visible.every(x=>x.check.checked)?'取消全选':'全选'
-  $('#pick').disabled=!selected
-  $('#count').textContent=archive?visible.length+' 个文件':'已选 '+selected+' 项'
+  if(archive)$('#count').textContent=visible.length+' 个文件'
+  else{
+    const selected=entries.filter(x=>x.check.checked).length
+    $('#selectAll').disabled=!visible.length
+    $('#selectAll').textContent=visible.length&&visible.every(x=>x.check.checked)?'取消全选':'全选'
+    $('#pick').disabled=!selected
+    $('#count').textContent='已选 '+selected+' 项'
+  }
   $('.no-results').hidden=!!visible.length
 }
 function filterPicker(){
@@ -275,11 +289,11 @@ function picker(data,zip=false) {
   $('#find').placeholder=zip?'搜索压缩包':'搜索文件名或链接'
   $('#kind').value=''
   for(const id of ['kind','pick','selectAll'])$('#'+id).hidden=zip
+  const choices=$('#choices')
   const fragment=document.createDocumentFragment()
   entries=data.map(data=>{
     const node=document.createElement(zip?'button':'label')
-    const check=document.createElement('input')
-    check.type='checkbox'
+    let check
     const label=document.createElement('span')
     const kind=document.createElement('em')
     if(zip){
@@ -288,16 +302,19 @@ function picker(data,zip=false) {
       kind.textContent=BDM.size(data.size)
       node.append(label,kind)
       node.onclick=async()=>{
+        if(choices.hasAttribute('aria-busy'))return
         const signal=pickerAbort.signal
         try{
           show('正在提取，请保持面板打开')
-          node.disabled=true
+          choices.setAttribute('aria-busy','true')
           const blob=await extractEntry(archive,data,signal)
           if(!signal.aborted){downloadBlob(blob,data.name);show('已提交保存 '+data.name)}
         }catch(err){if(!signal.aborted)show(err.message)}
-        finally{node.disabled=false}
+        finally{if(!signal.aborted)choices.removeAttribute('aria-busy')}
       }
     }else{
+      check=document.createElement('input')
+      check.type='checkbox'
       check.onchange=refreshSelection
       node.title=data.label+' '+data.url
       label.textContent=data.label
@@ -315,8 +332,8 @@ function picker(data,zip=false) {
   empty.className='no-results'
   empty.textContent='没有符合条件的文件'
   fragment.append(empty)
-  $('#choices').replaceChildren(fragment)
-  $('#choices').scrollTop=0
+  choices.replaceChildren(fragment)
+  choices.scrollTop=0
   refreshSelection()
   $('#find').focus({preventScroll:true})
 }
@@ -396,9 +413,19 @@ rt.onMessage.addListener(m=>{
   if(pending)pending.push(m)
   else update(m)
 })
-const initial=await call('list')
-for(const item of initial?.items||[])update({id:item.id,item})
+const initial=await call('list',{initial:true})
+update({updates:(initial?.items||[]).map(item=>({id:item.id,item}))})
 for(const m of pending)update(m)
 pending=null
-change(items.size?'home':'add')
+const draft=initial?.draft
+if(draft){
+  for(const id of draftFields)$('#'+id).value=draft.fields[id]
+  $('#when').onchange()
+  $('#options').open=draft.options
+}
+change(draft?.view||(items.size?'home':'add'))
 layout()
+if(draft){
+  for(const id of draft.expanded)rows.get(id)?.querySelector('.details').click()
+  $('#taskList').scrollTop=draft.top
+}

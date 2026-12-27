@@ -27,7 +27,7 @@
 if (window.top !== window.self) return
 const version = "0.0.1"
 const panelHTML = "\n<main id=\"manager\">\n  <header>\n    <div class=\"brand\"><img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAGdUlEQVR4nO2dv4tjVRTHX5Eif8EFCxEhpUXAaQSxsBfsbGKXSlIKF3WtZgsLWVhShBVktDHCFIILtrFQ2cJqZUlnQLhZHZeJmGHjGHevnOFGs0kmeT/uPefc+86BLwyZl7xzz/eT9+49772ZLAsUSpuG0uZIadNT2gyUNiOlzURpM1PaWNFOzVyNRq5mPVfDRiifvIbSpqm06ShthkqbOYOCpqK5qynUtknt81YobVpKm758u1E0c7VuUfu+Mv5EabNkUJi6aelqjw+CO9QfK20WDApRdy2cFzinBqVNW2kzZjBw0bMCT9qhze/K4Z61wJtuCOMbbuJBPUBRPvW9LR2d+acMBiUqptPKEIj50asaBHLYT0L9suZ3GSQv8qNiE0O31JPZfjpa5l4iuiaPrPPT0zhXs8h1laiTFYXR8SHzW9LeTVqLvdcO3MUF6iRFYXWy79svE7/0tdx5FJA1f63U3zS/WZebOV679Zu9892F/Wn6t724fHol+Bleg99R54ek2TMrAnerEXVSQfXih1P72b0LeyhgG9iWOl8EddYBGDJIKKj59yaXB81fBWxbAwiGK/Mbqd/Aeff+49zmrwLeQ513YM2vLhS5246pkwmmN+88Kmz+KuC91PkH1lHm7j2nTiSYvnmwKA0AvJc6/8DqZe4BBOpEgumv5dPSAMB7qfMPrEHmnkKhTiSIXv7o19LmrwI+g3ocATXK3KNI1IkIADSaZCk3gASAg5plDJIQAAglAAgA9EkIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgACQBgAv3Xxo3xj8fiX4uW4AYIyfHQDPfzC1N+7+YX9+tNwqNLwGv4NtUgUAe/ysAHj99pn95fyfgwWHbWDb1ACgGD8bAGBA8Bh23oBt4dCYCgAwlqLjx4IgOABwSMtD/q4iVIWAAwBFzV8F1AzjdBAcADivlY2qEFADUNb8VUDtogdg14SnSFSBgBKAquZbNzGMGgBY3viIshBQAeDD/FWEXiIGBQAK4SvKQEABgE/zIXxMhpMAwJaAABsA3+bb2AHwdQpYjyIQYAIQwnwb+ylAeZgE7oq8EGABEMr86CeBquIycF/kgQADgFDm21SWgWUbQXniEAShAQhpfjKNIFWiFVwk9kEQEoCQ5ifVCsYq2C4IQgFAMZboAaAoXAgAUjIfHQDsAvoGIDXzSQDALKRPAFI0nwwArIL6AiBV80kBwIDgnS/PK38OfEaq5pMDEBqC5RMen7ErOJjPAoDQEHAMLuazAaBOEHAynxUAdYCAm/nsAEgZAo7mswQgRQi4ms8WgJQg4Gw+awBSgIC7+ewBiBmCGMyPAoAYIYjF/GgAiAmCmMyPCoAYIIjN/OgA4AxBjOZHCQBHCGI1P1oAOEEQs/lRA8ABgtjNjx4ASghSMD8JACggSMX8ZADAhCAl85MCAAOC1MxPDoCQEKRofpIAhIAgVfOTBcAnBCmbnzQAPiBI3fzkAagCQR3MrwUAZSCoi/m1AUAx/mPN1KoNAIrpn2unVq0AWBeXf9hArdoCIBIARA6AGdXOn3vP2Fdvndm3Pj23b38+q5VgzDB2qAEhADMAYEJh/Ltf/Wl/mDyx96e21oIaQC2IQJgAACPMnb5wY2q/+PGSvPDcBDWB2iADMAIABpg7vf3tY/JicxXUBhmAAQDQw9rhKx+fkReZu6BGiAD0AIAjrB2+//WcvMDcBTVCBOAIAGgobeYYO/zk+wV5gbkLaoRkPnjeyCCUNkMBgIcQARhmq1DadDB2KqeAw0I8BXTWAWhiNIRkEnhYSJNA8LqZrYfSpo9BniwDrxfiMrCfbYbSpqW0WYbeuTSCdguxEQQet7YAcBCcYBAoreD/RdAKPtlp/tpRYIGUiFwMwr8YtLj2278GwTFiQiJcHe81f21FMGaQrMivxlsz/z0QtDEmhCI0gZftXOavQdBlkLjIj7qFzF+DAKU3IAqq7TV/AQDgQtEpg0GIyun0vws+AkHtVN38DQjkdBCP+t7M3wChK6sD1lqWnvAVgKAtfQKWGhde6lWAoOk6hmhtY9G1Wjgv8jV5PIPQcheQ5LSAr6Wr/f7ePiIIfcqnjGqkmas1vfGb4U4NHXePIcqNpjXR3NW0Q3KoLxNu6XjknjsYuCeQJnKU2KuZq9HI1aznauh/SefiX3MhC6Lj4AluAAAAAElFTkSuQmCC\" width=\"28\" height=\"28\" alt=\"\">BDM</div>\n    <nav aria-label=\"下载管理\">\n      <button id=\"addBtn\" aria-controls=\"add\" aria-pressed=\"true\">新建下载</button>\n      <button id=\"homeBtn\" aria-controls=\"home\" aria-pressed=\"false\">任务</button>\n    </nav>\n    <div class=\"utilities\">\n      <button id=\"library\" class=\"icon\" aria-label=\"下载记录\" title=\"下载记录\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11a8.6 8.6 0 1 1 .9 5M3.5 5.8V11h5.2M12 7.5V12l3 2\"/></svg></button>\n      <button id=\"expand\" class=\"icon\" aria-label=\"独立窗口\" title=\"独立窗口\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 4h7v7m0-7L10 14m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4\"/></svg></button>\n      <button id=\"settings\" class=\"icon\" aria-label=\"设置\" title=\"设置\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 2.9h4l.65 2.35 2.1 1.22 2.35-.57 2 3.4-1.7 1.8v2.1l1.7 1.75-2 3.4-2.35-.59-2.1 1.22L14 21.3h-4l-.65-2.32-2.1-1.22-2.35.59-2-3.4 1.7-1.75v-2.1L2.9 9.3l2-3.4 2.35.57 2.1-1.22L10 2.9zM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0\"/></svg></button>\n      <button id=\"close\" class=\"icon\" aria-label=\"关闭\" title=\"关闭\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button>\n    </div>\n  </header>\n  <div id=\"scroll\">\n    <section id=\"home\" hidden>\n      <div id=\"filters\" hidden>\n        <label class=\"search\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5 21 21\"/></svg><input id=\"search\" type=\"search\" placeholder=\"搜索文件或来源\" aria-label=\"搜索文件或来源\"></label>\n        <select id=\"state\" aria-label=\"状态\"><option value=\"\">全部状态</option><option value=\"running\">下载中</option><option value=\"waiting\">等待中</option><option value=\"paused\">已暂停</option><option value=\"failed\">失败</option><option value=\"complete\">已完成</option></select>\n        <select id=\"category\" aria-label=\"分类\"><option value=\"\">全部类型</option><option>压缩包</option><option>程序</option><option>文档</option><option>视频</option><option>音频</option><option>图片</option><option>其他</option></select>\n      </div>\n      <div class=\"scrollable\" id=\"taskList\">\n        <div id=\"tasks\"></div>\n        <p id=\"none\" hidden>暂无任务</p>\n      </div>\n      <div id=\"bulk\" hidden>\n        <button id=\"pauseAll\">全部暂停</button><button id=\"resumeAll\">全部继续</button>\n        <button id=\"saveList\" title=\"导出原始链接，可能包含私人访问参数\">导出链接</button><button id=\"clear\">清除已完成</button>\n      </div>\n    </section>\n    <section id=\"add\">\n      <form autocomplete=\"off\">\n        <div class=\"form-page\">\n        <div class=\"scrollable\" id=\"formFields\">\n          <label class=\"field urls\">\n            <textarea id=\"urls\" rows=\"4\" placeholder=\"每行一个链接\" spellcheck=\"false\" required></textarea>\n            <span>下载链接</span>\n          </label>\n          <div class=\"tools\">\n            <button type=\"button\" id=\"grab\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-3M3 12h18\"/></svg>当前页面</button>\n            <button type=\"button\" id=\"import\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-6-6zm0 0v6h6m-7 9v-6m-3 3 3-3 3 3\"/></svg>导入文本</button>\n            <button type=\"button\" id=\"zip\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4h18v5H3zM5 9v11h14V9m-9 4h4\"/></svg>查看 ZIP</button>\n            <input id=\"textfile\" type=\"file\" accept=\".txt,.lst,.csv\" hidden>\n          </div>\n        </div>\n          <label class=\"field name\"><input id=\"filename\" type=\"text\" maxlength=\"180\" placeholder=\"默认使用原文件名\"><span>文件名</span></label>\n          <details id=\"options\">\n            <summary>下载选项<svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></summary>\n            <div class=\"option-fields scrollable\">\n              <label class=\"field\"><input id=\"subdir\" type=\"text\" maxlength=\"60\" placeholder=\"跟随设置\"><span>下载子目录</span></label>\n              <label class=\"field\"><input id=\"rate\" type=\"number\" min=\"0\" max=\"1048576\" placeholder=\"0 表示不限速\"><span>单任务限速</span><small>KB/s</small></label>\n              <label class=\"field\"><input id=\"hash\" type=\"text\" spellcheck=\"false\" placeholder=\"仅限单个文件\"><span>SHA256 校验值</span></label>\n            </div>\n          </details>\n        </div>\n        <div class=\"start\">\n          <select id=\"when\" aria-label=\"启动方式\"><option value=\"now\">立即开始</option><option value=\"hold\">暂不开始</option><option value=\"timer\">定时开始</option></select>\n          <input type=\"datetime-local\" id=\"date\" aria-label=\"开始时间\" hidden>\n          <button type=\"submit\" class=\"primary\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m-5-5 5 5 5-5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2\"/></svg>下载</button>\n        </div>\n      </form>\n    </section>\n    <section id=\"picker\" hidden>\n      <div class=\"tools\">\n        <button id=\"dismiss\" class=\"icon\" aria-label=\"返回\" title=\"返回\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12H4m7-7-7 7 7 7\"/></svg></button>\n        <label class=\"search\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5 21 21\"/></svg><input type=\"search\" id=\"find\" placeholder=\"搜索链接\" aria-label=\"搜索\"></label>\n        <select id=\"kind\" aria-label=\"链接类型\"><option value=\"\">全部</option><option>文件</option><option>视频</option><option>音频</option><option>图片</option><option>网页</option></select>\n      </div>\n      <div class=\"scrollable\" id=\"choices\"></div>\n      <div class=\"pick-bar\"><button id=\"selectAll\">全选</button><span id=\"count\"></span><button id=\"pick\" class=\"primary\">添加</button></div>\n    </section>\n  </div>\n  <p id=\"message\" class=\"toast\" role=\"alert\" hidden></p>\n</main>\n<template id=\"task\">\n  <article>\n    <div class=\"brief\"><b></b><span></span></div>\n    <div class=\"meter\"><i></i></div>\n    <div class=\"transfer\"><span></span><span></span></div>\n    <div class=\"error\" hidden></div>\n    <div class=\"actions\">\n      <button class=\"details\" aria-expanded=\"false\">详情<svg aria-hidden=\"true\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m6 9 6 6 6-6\"/></svg></button>\n      <button class=\"cmd\"></button><button class=\"front\">优先下载</button><button class=\"native\">浏览器下载</button>\n      <button class=\"speedBtn\">限速</button><button class=\"copy\">复制链接</button><button class=\"cancel\"></button>\n    </div>\n    <div class=\"limitBox\" hidden><label class=\"field\"><input type=\"number\" min=\"0\" max=\"1048576\" required placeholder=\"0 表示不限速\"><span>限速</span><small>KB/s</small></label><button class=\"primary\">应用</button></div>\n    <div class=\"confirm\" hidden><span>取消下载并清理临时文件？</span><button>保留</button><button class=\"danger\">取消下载</button></div>\n  </article>\n</template>\n\n<section id=\"prefs\" aria-label=\"BDM 设置\">\n  <div class=\"settings-layout\">\n    <div class=\"identity\"><img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAGdUlEQVR4nO2dv4tjVRTHX5Eif8EFCxEhpUXAaQSxsBfsbGKXSlIKF3WtZgsLWVhShBVktDHCFIILtrFQ2cJqZUlnQLhZHZeJmGHjGHevnOFGs0kmeT/uPefc+86BLwyZl7xzz/eT9+49772ZLAsUSpuG0uZIadNT2gyUNiOlzURpM1PaWNFOzVyNRq5mPVfDRiifvIbSpqm06ShthkqbOYOCpqK5qynUtknt81YobVpKm758u1E0c7VuUfu+Mv5EabNkUJi6aelqjw+CO9QfK20WDApRdy2cFzinBqVNW2kzZjBw0bMCT9qhze/K4Z61wJtuCOMbbuJBPUBRPvW9LR2d+acMBiUqptPKEIj50asaBHLYT0L9suZ3GSQv8qNiE0O31JPZfjpa5l4iuiaPrPPT0zhXs8h1laiTFYXR8SHzW9LeTVqLvdcO3MUF6iRFYXWy79svE7/0tdx5FJA1f63U3zS/WZebOV679Zu9892F/Wn6t724fHol+Bleg99R54ek2TMrAnerEXVSQfXih1P72b0LeyhgG9iWOl8EddYBGDJIKKj59yaXB81fBWxbAwiGK/Mbqd/Aeff+49zmrwLeQ513YM2vLhS5246pkwmmN+88Kmz+KuC91PkH1lHm7j2nTiSYvnmwKA0AvJc6/8DqZe4BBOpEgumv5dPSAMB7qfMPrEHmnkKhTiSIXv7o19LmrwI+g3ocATXK3KNI1IkIADSaZCk3gASAg5plDJIQAAglAAgA9EkIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgACQBgAv3Xxo3xj8fiX4uW4AYIyfHQDPfzC1N+7+YX9+tNwqNLwGv4NtUgUAe/ysAHj99pn95fyfgwWHbWDb1ACgGD8bAGBA8Bh23oBt4dCYCgAwlqLjx4IgOABwSMtD/q4iVIWAAwBFzV8F1AzjdBAcADivlY2qEFADUNb8VUDtogdg14SnSFSBgBKAquZbNzGMGgBY3viIshBQAeDD/FWEXiIGBQAK4SvKQEABgE/zIXxMhpMAwJaAABsA3+bb2AHwdQpYjyIQYAIQwnwb+ylAeZgE7oq8EGABEMr86CeBquIycF/kgQADgFDm21SWgWUbQXniEAShAQhpfjKNIFWiFVwk9kEQEoCQ5ifVCsYq2C4IQgFAMZboAaAoXAgAUjIfHQDsAvoGIDXzSQDALKRPAFI0nwwArIL6AiBV80kBwIDgnS/PK38OfEaq5pMDEBqC5RMen7ErOJjPAoDQEHAMLuazAaBOEHAynxUAdYCAm/nsAEgZAo7mswQgRQi4ms8WgJQg4Gw+awBSgIC7+ewBiBmCGMyPAoAYIYjF/GgAiAmCmMyPCoAYIIjN/OgA4AxBjOZHCQBHCGI1P1oAOEEQs/lRA8ABgtjNjx4ASghSMD8JACggSMX8ZADAhCAl85MCAAOC1MxPDoCQEKRofpIAhIAgVfOTBcAnBCmbnzQAPiBI3fzkAagCQR3MrwUAZSCoi/m1AUAx/mPN1KoNAIrpn2unVq0AWBeXf9hArdoCIBIARA6AGdXOn3vP2Fdvndm3Pj23b38+q5VgzDB2qAEhADMAYEJh/Ltf/Wl/mDyx96e21oIaQC2IQJgAACPMnb5wY2q/+PGSvPDcBDWB2iADMAIABpg7vf3tY/JicxXUBhmAAQDQw9rhKx+fkReZu6BGiAD0AIAjrB2+//WcvMDcBTVCBOAIAGgobeYYO/zk+wV5gbkLaoRkPnjeyCCUNkMBgIcQARhmq1DadDB2KqeAw0I8BXTWAWhiNIRkEnhYSJNA8LqZrYfSpo9BniwDrxfiMrCfbYbSpqW0WYbeuTSCdguxEQQet7YAcBCcYBAoreD/RdAKPtlp/tpRYIGUiFwMwr8YtLj2278GwTFiQiJcHe81f21FMGaQrMivxlsz/z0QtDEmhCI0gZftXOavQdBlkLjIj7qFzF+DAKU3IAqq7TV/AQDgQtEpg0GIyun0vws+AkHtVN38DQjkdBCP+t7M3wChK6sD1lqWnvAVgKAtfQKWGhde6lWAoOk6hmhtY9G1Wjgv8jV5PIPQcheQ5LSAr6Wr/f7ePiIIfcqnjGqkmas1vfGb4U4NHXePIcqNpjXR3NW0Q3KoLxNu6XjknjsYuCeQJnKU2KuZq9HI1aznauh/SefiX3MhC6Lj4AluAAAAAElFTkSuQmCC\" width=\"34\" height=\"34\" alt=\"\"><strong>BDM 设置</strong><small id=\"version\"></small></div>\n    <button id=\"back\" class=\"icon\" title=\"关闭设置\" aria-label=\"关闭设置\"><svg aria-hidden=\"true\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button>\n    <nav aria-label=\"设置分类\">\n      <button data-group=\"general\" aria-controls=\"general\" aria-pressed=\"true\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4l14 6-6 2-2 7zM14 14l5 5\"/></svg>下载接管</button>\n      <button data-group=\"network\" aria-controls=\"network\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4v16m7-16v16m7-16v16M3 9h4m3 6h4m3-7h4\"/></svg>连接</button>\n      <button data-group=\"limits\" aria-controls=\"limits\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 18a9.5 9.5 0 1 1 16 0H4zm8-4 4-6m-4 6h.01\"/></svg>限速</button>\n      <button data-group=\"files\" aria-controls=\"files\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 3h18\"/></svg>保存</button>\n    </nav>\n    <button id=\"reset\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6\"/></svg>恢复默认</button>\n    <div class=\"settings-body\">\n      <section id=\"general\">\n        <h1>下载接管</h1>\n        <div class=\"group\">\n          <label class=\"switch-row\"><span>启用<small>自动接管文件链接</small></span><input type=\"checkbox\" id=\"auto\" role=\"switch\" aria-label=\"启用\"></label>\n          <label class=\"switch-row\"><span>网页悬浮进度<small>在网页右下角显示下载进度</small></span><input type=\"checkbox\" id=\"floating\" role=\"switch\" aria-label=\"网页悬浮进度\"></label>\n        </div>\n        <h2>接管规则</h2>\n        <label class=\"field\"><input id=\"types\" type=\"text\" maxlength=\"1200\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"例如 pdf mp4 jpg\"><span>额外接管的文件后缀</span></label>\n        <label class=\"field\"><input id=\"skip\" type=\"text\" maxlength=\"1200\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"例如 example.com\"><span>不接管的网站</span></label>\n        <p>多项用空格分隔</p>\n      </section>\n      <section id=\"network\" hidden>\n        <h1>连接</h1>\n        <div class=\"group\">\n          <label class=\"slider\"><span>单文件线程上限</span><output for=\"limit\"></output><span class=\"rail\"><i></i><input id=\"limit\" aria-label=\"单文件线程上限\" type=\"range\" min=\"1\" max=\"32\"></span></label>\n          <label class=\"slider\"><span>同时下载文件数</span><output for=\"simultaneous\"></output><span class=\"rail\"><i></i><input id=\"simultaneous\" aria-label=\"同时下载文件数\" type=\"range\" min=\"1\" max=\"6\"></span></label>\n          <label class=\"slider\"><span>单站任务上限</span><output for=\"perSite\"></output><span class=\"rail\"><i></i><input id=\"perSite\" aria-label=\"单站任务上限\" type=\"range\" min=\"1\" max=\"6\"></span></label>\n          <label class=\"slider\"><span>每段重试次数</span><output for=\"maxRetries\"></output><span class=\"rail\"><i></i><input id=\"maxRetries\" aria-label=\"每段重试次数\" type=\"range\" min=\"0\" max=\"8\"></span></label>\n        </div>\n        <p>刻度表示默认值</p>\n      </section>\n      <section id=\"limits\" hidden>\n        <h1>限速</h1>\n        <label class=\"field\"><input id=\"globalLimit\" type=\"number\" min=\"0\" max=\"1048576\" required placeholder=\"0\"><span>总限速</span><small>KB/s</small></label>\n        <label class=\"field\"><input id=\"speedLimit\" type=\"number\" min=\"0\" max=\"1048576\" required placeholder=\"0\"><span>新任务限速</span><small>KB/s</small></label>\n        <p>总限速由运行中的任务共享，填 0 不限速</p>\n      </section>\n      <section id=\"files\" hidden>\n        <h1>保存</h1>\n        <div class=\"group\">\n          <label class=\"switch-row\"><span>每次询问保存位置</span><input type=\"checkbox\" id=\"saveAs\" role=\"switch\" aria-label=\"每次询问保存位置\"></label>\n          <label class=\"switch-row\"><span>按文件类型分目录</span><input type=\"checkbox\" id=\"sortFiles\" role=\"switch\" aria-label=\"按文件类型分目录\"></label>\n        </div>\n        <h2>下载位置</h2>\n        <label class=\"field\"><input id=\"folder\" type=\"text\" maxlength=\"60\" autocomplete=\"off\" placeholder=\"留空使用浏览器默认目录\"><span>默认下载子目录</span></label>\n        <p id=\"space\"></p>\n      </section>\n    </div>\n    <p id=\"notice\" role=\"status\" class=\"toast\" hidden></p>\n  </div>\n</section>\n"
-const panelCSS = ".panel{\n  --accent:#1677e5;--tone:#82bcff;--surface:#222;--input:#292929;\n  --ink:#f2f2f2;--muted:#aaa;--subtle:#919191;--divider:#ffffff12;\n  --hover:#ffffff0e;--chosen:#1677e523;\n  color:var(--ink);background:#161616;color-scheme:dark;\n  font:14px/1.5 \"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif;\n  text-align:left;direction:ltr;letter-spacing:normal;user-select:none\n}\n*,*::before,*::after{box-sizing:border-box}\nbody,p,h1,h2,button,input,textarea,select{margin:0}\nbody{font:inherit}\nbutton>.wave{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;opacity:0}\n[hidden]{display:none!important}\nbutton,input,select,textarea{font:inherit;color:inherit;min-width:0;border:none;outline-offset:3px;accent-color:var(--accent)}\nbutton,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}\nbutton,select{transition:background-color .14s,color .14s}\nbutton{background:transparent;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;overflow:hidden;height:36px;padding:0 12px;border-radius:9px;color:#d0d0d0;white-space:nowrap;flex:none}\nbutton:hover:not(:disabled),select:hover{color:#fff;background-color:var(--hover)}\nbutton:active:not(:disabled){background-color:#ffffff18}\nbutton:disabled{cursor:default;opacity:.45}\nbutton:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--tone)}\nbutton.icon{width:36px;padding:0}\nsvg{display:block;flex:none;pointer-events:none}\nbutton.primary{background:var(--accent);color:#fff;font-weight:500;padding:0 20px}\nbutton.primary:hover:not(:disabled){background:#2584ee}\nbutton.primary:active:not(:disabled){background:#146bd0}\nbutton.primary:disabled{background:#383838;color:#aaa;opacity:1}\nselect{padding:0 12px;height:38px;background-color:var(--input);border-radius:9px}\n.field{\n  --pad:16px;--height:56px;display:flex;align-items:center;position:relative;\n  background:var(--input);min-height:var(--height);min-width:0;border-radius:12px;\n  padding-inline:var(--pad);cursor:text;transition:background-color .16s\n}\n.field:hover{background:#2e2e2e}\n.field:focus-within{background:#213349}\n.field input,.field textarea{\n  flex:1;background:transparent;min-width:0;width:100%;height:var(--height);padding:21px 0 5px;\n  caret-color:var(--tone);color:var(--ink);line-height:22px;outline:none;border-radius:0;user-select:text\n}\n.field input[type=number]{appearance:textfield}\n.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{appearance:none}\n.field :is(input,textarea)::placeholder{color:var(--subtle);opacity:0}\n.field :is(input,textarea):focus::placeholder{opacity:1;transition:opacity .08s .1s}\n.field>span{\n  position:absolute;left:var(--pad);right:var(--pad);top:calc((var(--height) - 22px)/2);\n  line-height:22px;transform-origin:top left;color:#bcbcbc;pointer-events:none;\n  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:transform .15s,color .15s\n}\n.field :is(input,textarea):is(:focus,:not(:placeholder-shown))~span{transform:translateY(calc(16px - var(--height)/2)) scale(.83);right:0}\n.field:focus-within>span{color:var(--tone)}\n.field small{margin-left:10px;font-size:13px;color:var(--muted)}\n.field:has(:user-invalid){background:#402b2b}\n.field:has(:user-invalid)>span{color:#ffafab}\n.toast{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;\n  max-width:calc(100% - 40px);padding:10px 17px;border-radius:10px;background:#414141;\n  color:#fff;font-size:13px;line-height:20px;overflow-wrap:anywhere;box-shadow:0 4px 20px #0003;pointer-events:none}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after,*::placeholder{transition:none!important;animation:none!important}}\nbody{min-height:100dvh;display:grid;place-items:center;padding:20px}\n#manager{\n  --gutter:22px;position:relative;display:flex;flex-direction:column;overflow:hidden;\n  width:min(620px,calc(100vw - 40px));height:min(552px,calc(100dvh - 40px));min-height:240px;\n  background:#1b1b1b;border-radius:14px;box-shadow:0 16px 54px #0003;\n  container:bdm-panel/size\n}\n.popup,.popup body{width:556px;height:496px;min-height:0;padding:0;overflow:hidden}\n.popup #manager{width:100%;height:100%;border-radius:0;box-shadow:none}\n#manager header,.brand,.utilities,#manager nav,.tools,.start,#filters,.search,#bulk,.pick-bar,.brief,.actions,.limitBox,.confirm{\n  display:flex;align-items:center;gap:8px\n}\n#manager header{padding:0 14px 0 var(--gutter);height:64px;border-bottom:1px solid var(--divider);gap:26px;flex:none}\n.brand{font-size:17px;letter-spacing:.2px;font-weight:650;color:#f4f4f4}\n#manager nav{height:100%;gap:4px}\n#manager nav button{height:100%;padding:0 11px;background:transparent;color:var(--muted);border-radius:0;position:relative}\n#manager nav button:focus-visible{outline-offset:-3px}\n#manager nav button:hover{color:white}\n#manager nav button[aria-pressed=true]{color:var(--tone);font-weight:600}\n#manager nav button[aria-pressed=true]::after{content:\"\";position:absolute;left:10px;right:10px;bottom:0;height:3px;background:var(--accent);border-radius:3px 3px 0 0}\n.utilities{margin-left:auto;gap:1px}\n.utilities button{color:#bbb}\n#scroll,#home,#add,#picker,#manager form{display:flex;flex-direction:column;flex:1;min-height:0}\n#scroll{position:relative}\n#manager .scrollable{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#505050 transparent;overflow-anchor:none}\n.form-page{display:flex;flex:1;flex-direction:column;position:relative;min-height:0}\n#formFields{padding:22px var(--gutter) 0}\n#manager .name{flex:none;margin:0 var(--gutter) 12px}\n#manager .field{--height:52px;--pad:14px;--input:#292929}\n#manager .urls{height:clamp(108px,calc(100cqh - 332px),220px);align-items:stretch;padding:27px 8px 10px 14px}\n#manager .urls textarea{height:100%;padding:0 6px 0 0;resize:none;scrollbar-width:thin;overflow-wrap:anywhere;line-height:22px}\n.urls textarea:not(:focus):placeholder-shown~span{color:#ccc}\n#manager .tools{gap:4px}\n#formFields .tools{margin:7px -9px 16px}\n#manager .tools button{font-size:13px;padding:0 9px;color:#cecece}\n#manager .tools button:hover{background:var(--hover);color:#fff}\n#options{padding:0 var(--gutter) 12px}\n#options summary{display:flex;align-items:center;justify-content:space-between;list-style:none;height:40px;padding:0 4px;color:#bbb;font-size:13px}\n#options summary:hover{color:white}\n#options:not([open]) svg{transform:rotate(180deg)}\n#options[open] summary{color:var(--tone)}\n.option-fields{position:absolute;inset:0 0 116px;display:grid;align-content:start;gap:12px;padding:22px var(--gutter) 14px}\n.form-page:has(#options[open]) #formFields{visibility:hidden}\n.start,.pick-bar,#bulk{padding:14px var(--gutter);flex:none;border-top:1px solid var(--divider)}\n.start .primary,.pick-bar .primary{height:38px;min-width:96px;margin-left:auto}\n#when{background:var(--input);font-size:13px}\n#date{padding:8px 10px;border-radius:9px;background:var(--input);font-size:13px;min-width:0}\n#message.toast{bottom:76px}\n#manager:has(#home:not([hidden])) #message{bottom:auto;top:66px}\n#filters,#picker .tools{gap:10px;padding:16px var(--gutter) 13px;flex:none}\n#filters select,#picker select{font-size:13px;min-width:98px}\n.search{display:flex;min-width:0;flex:1;height:38px;padding:0 12px;border-radius:10px;background:var(--input);color:var(--muted);cursor:text}\n.search:focus-within{background:#213349;color:var(--tone)}\n.search input{flex:1;outline:none;padding:0;background:transparent;color:var(--ink);font-size:13px;user-select:text}\n.search input::placeholder{color:var(--muted)}\n#choices{padding:0 calc(var(--gutter) - 8px)}\n#choices :is(button,label){width:100%;height:58px;display:flex;justify-content:flex-start;gap:12px;align-items:center;cursor:pointer;padding:6px 12px;border-radius:9px;font-size:13px;text-align:left;white-space:nowrap}\n#choices label:hover{background:var(--hover)}\n#choices label:has(:checked){background:var(--chosen)}\n#choices input{width:16px;height:16px;flex:none}\n#choices span{display:block;overflow:hidden;flex:1;min-width:0;text-overflow:ellipsis;color:#eee}\n#choices small{display:block;text-overflow:ellipsis;overflow:hidden;font-size:12px;color:var(--subtle)}\n#choices em,#count{font-style:normal;font-size:12px;color:var(--muted)}\n.pick-bar{min-height:64px}\n#none,.no-results{color:var(--muted);text-align:center;padding:60px 12px;font-size:14px}\n#tasks article{padding:18px var(--gutter);font-size:13px}\n#taskList{scrollbar-gutter:stable}\n#tasks article+article{border-top:1px solid var(--divider)}\n.brief{justify-content:space-between;min-height:26px}\n.brief b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;unicode-bidi:plaintext}\n.brief span{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:53%;font-variant-numeric:tabular-nums}\n.meter{height:6px;background:#3b3b3b;border-radius:3px;margin:9px 0 7px}\n.meter i{display:block;height:100%;border-radius:inherit;background:var(--accent)}\n[data-state=paused] .meter i,[data-state=complete] .meter i{background:#939393}\n.transfer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aaa;font-size:12px;font-variant-numeric:tabular-nums;min-height:18px}\n.transfer span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n.transfer span:last-child{flex:none}\n#tasks .metrics{margin:13px 0 4px}\n#tasks .metrics :is(.file,.server,.progress){display:none}\n#tasks .metrics .bar{margin-top:10px}\n#tasks .metrics .toggle{background:transparent;padding-inline:0;color:#bbb}\n.actions,.limitBox,.confirm{justify-content:flex-end;margin-top:10px;flex-wrap:wrap;gap:6px}\n.actions button,.confirm button,.limitBox button{height:32px;padding:0 11px;border-radius:8px;background-color:#323232}\n.actions button:hover,.confirm button:hover{background:#3c3c3c}\n.actions .cmd{color:var(--tone);background-color:var(--chosen)}\n.actions .copy{width:78px}\n.actions .speedBtn[data-limited]{color:var(--tone);background-color:var(--chosen)}\n.actions .details{margin-right:auto;color:#bbb;background:transparent;padding-inline:4px}\n.details[aria-expanded=true] svg{transform:rotate(180deg)}\n.confirm .danger{background:#444;color:#fff}\n.confirm span{margin-right:auto}\n.limitBox .field{max-width:205px}\n.error{margin-top:6px;color:#f1b7ad;overflow-wrap:anywhere}\n#bulk{justify-content:space-between;gap:2px;padding-block:10px}\n#bulk button{font-size:13px;flex:1;padding:0 5px}\n@container bdm-panel (max-width:490px){\n  #manager header{padding:0 10px;gap:12px;height:56px}\n  .brand{font-size:0;gap:0}\n  #manager nav{gap:0}\n  .utilities{gap:0}\n  .utilities button{width:32px}\n  #formFields,#filters,.start,#picker .tools,.pick-bar,#tasks article,#bulk{padding-inline:14px}\n  #formFields .tools{gap:0;margin-inline:-6px}\n  #manager .tools button{padding-inline:6px;gap:4px}\n  #filters{display:grid;grid-template-columns:1fr 1fr}\n  #filters .search{grid-column:1/-1}\n  #bulk{display:grid;grid-template-columns:1fr 1fr}\n  .start{flex-wrap:wrap;gap:8px}\n  #date{order:3;width:100%}\n  #options,.option-fields{padding-inline:14px}\n  #manager .name{margin-inline:14px}\n  .actions{gap:4px}\n  .actions button,.actions .copy{width:auto;min-width:44px;padding:0 7px;font-size:12px}\n  .actions .details{gap:2px}\n  #manager .urls{height:110px}\n}\n@media(max-width:480px), (max-height:440px){\n  body{padding:8px}\n  #manager{width:calc(100vw - 16px);height:calc(100dvh - 16px)}\n}\n@container bdm-panel (max-height:420px){\n  #manager header{height:48px}\n  #formFields,.option-fields{padding-top:12px}\n  #options{padding-bottom:0}\n  .option-fields{bottom:96px}\n  #manager .name{margin-bottom:4px}\n  .start,.pick-bar{padding-block:8px}\n}\n@container bdm-panel (max-height:370px){\n  #manager form,#home{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}\n  #home #taskList{flex:none;overflow:visible}\n  .form-page{min-height:300px}\n  #bulk{padding-block:4px}\n}\n@container bdm-panel (max-width:355px){\n  #manager header{gap:6px}\n  #manager nav button{padding-inline:7px;font-size:13px}\n  #manager .tools button{font-size:12px}\n  #formFields .tools svg,.brand{display:none}\n  .utilities button{width:29px}\n  .start .primary{min-width:76px;padding-inline:12px}\n  .actions button,.actions .copy{padding-inline:4px;min-width:36px}\n  .actions .copy{width:56px}\n  .actions .details{padding-inline:0}\n  .actions .front{order:1}\n}\n@container bdm-panel (max-width:275px){\n  #manager header{padding:0 4px;gap:2px}\n  #manager .tools button{padding-inline:4px}\n  #manager nav button{padding-inline:5px}\n  #picker select{min-width:76px;padding-inline:4px}\n}\n#prefs{background:#161616;height:100dvh;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable;overscroll-behavior:contain;color:var(--ink);font-size:15px}\n.settings-layout{\n  display:grid;grid-template-columns:218px minmax(0,1fr) 36px;grid-template-rows:64px auto auto 1fr;\n  grid-template-areas:\"brand . close\" \"nav body body\" \"reset body body\" \". body body\";\n  align-items:start;column-gap:clamp(40px,6vw,92px);max-width:1080px;\n  margin:0 auto;padding:clamp(32px,7vh,90px) 44px 58px\n}\n#prefs .identity{grid-area:brand;display:flex;align-items:center;gap:11px;padding-left:13px;height:40px}\n#prefs strong{font-size:19px;font-weight:600}\n#version{font-size:12px;color:var(--subtle);font-variant-numeric:tabular-nums}\n#prefs #back{grid-area:close;color:var(--muted);margin-top:2px}\n#prefs #back:hover{color:#fff}\n#prefs nav{display:flex;grid-area:nav;gap:5px;flex-direction:column}\n#prefs nav button,#reset{height:46px;border-radius:12px;justify-content:flex-start;gap:16px;padding:0 18px;width:100%}\n#prefs nav button[aria-pressed=true]{background:var(--chosen);color:var(--tone);font-weight:600}\n#prefs #reset{grid-area:reset;color:var(--muted);margin-top:26px}\n#prefs #reset:hover{color:var(--ink)}\n.settings-body{grid-area:body;min-width:0}\n#prefs h1{font-size:26px;line-height:42px;font-weight:600;margin-bottom:24px}\n#prefs h2{font-size:16px;font-weight:500;margin:34px 0 14px}\n#prefs .settings-body p{font-size:13px;color:var(--subtle);margin:12px 0 0 4px;min-height:20px}\n#prefs .group{background:var(--surface);border-radius:14px;padding-inline:22px}\n#prefs .group>label{display:flex;align-items:center;justify-content:space-between;min-height:66px;padding-block:17px;gap:12px;cursor:pointer}\n#prefs .group>label+label{border-top:1px solid var(--divider)}\n#prefs .switch-row small{display:block;color:var(--muted);font-size:13px;margin-top:4px}\n#prefs .field{--input:#252525}\n#prefs .field+.field{margin-top:12px}\n#prefs input[role=switch]{appearance:none;cursor:pointer;background:#505050;width:42px;height:24px;padding:3px;border-radius:12px;flex:none;transition:background-color .16s}\n#prefs input[role=switch]::before{content:\"\";display:block;border-radius:50%;background:white;width:18px;height:18px;transition:transform .16s}\n#prefs input[role=switch]:checked{background:var(--accent)}\n#prefs input[role=switch]:checked::before{transform:translateX(18px)}\n#prefs .group>.slider{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;cursor:default;padding:18px 0 15px}\n#prefs .rail{grid-column:1/-1;position:relative;height:24px;isolation:isolate}\n#prefs .rail::before,#prefs .rail::after,#prefs .rail i{position:absolute;content:\"\";border-radius:2px;pointer-events:none}\n#prefs .rail::before{inset:10px 0;background:#444}\n#prefs .rail::after{width:2px;height:10px;top:7px;left:calc(6px + (100% - 14px) * var(--origin));background:#898989}\n#prefs .rail i{top:10px;height:4px;background:var(--accent);left:calc(7px + (100% - 14px) * var(--left));right:calc(7px + (100% - 14px) * var(--right))}\n#prefs .rail input{appearance:none;position:absolute;inset:0;z-index:1;height:24px;width:100%;padding:0;background:transparent;outline:none}\n#prefs .rail input::-webkit-slider-runnable-track{height:24px;background:transparent}\n#prefs .rail input::-webkit-slider-thumb{appearance:none;background:#fff;width:14px;height:14px;margin-top:5px;border-radius:50%;box-shadow:0 1px 3px #0005}\n#prefs .rail input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--accent)}\n#prefs output{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;color:#ccc}\n#prefs .changed output{color:var(--tone);font-weight:600}\n#prefs .toast{position:fixed}\n@media(max-width:760px){\n  .settings-layout{padding:20px clamp(16px,5vw,36px) 32px;grid-template-columns:minmax(0,1fr) auto 36px;\n    grid-template-areas:\"brand reset close\" \"nav nav nav\" \"body body body\";grid-template-rows:54px auto auto;column-gap:0}\n  #prefs .identity{padding:0}\n  #prefs .identity img{width:30px;height:30px}\n  #prefs nav{flex-direction:row;background:var(--surface);border-radius:12px;padding:4px;gap:0;margin-bottom:20px}\n  #prefs nav button{padding:0;flex:1;justify-content:center;gap:7px;height:38px;border-radius:9px;font-size:14px}\n  #prefs #reset{margin:2px 4px 0 0;justify-content:center;height:36px;font-size:13px;gap:6px;padding:0 10px;width:auto}\n  #prefs .group{padding-inline:16px}\n  #prefs h1{font-size:21px;line-height:32px;margin:0 0 14px}\n  #prefs h2{margin-top:24px}\n  #prefs .switch-row small{font-size:12px}\n}\n@media(max-width:510px){#prefs nav button svg{display:none}}\n@media(max-width:390px){#prefs #reset svg{display:none}#prefs .identity{gap:7px}#prefs strong{font-size:16px}}\n@media(max-width:305px){#version{display:none}}\n@media(prefers-reduced-motion:reduce){#prefs input[role=switch],#prefs input[role=switch]::before{transition:none}}\n.panel{position:fixed;inset:0;display:grid;place-items:center;background:#0005;z-index:2147483647;overscroll-behavior:contain}\n.panel #manager{width:min(556px,calc(100vw - 24px));height:min(496px,calc(100dvh - 24px));min-height:0;box-shadow:0 8px 48px #0005}\n.panel #library,.panel #expand,.panel #files,.panel label:has(#subdir),.panel [data-state=complete] .cmd{display:none}\n.panel #prefs{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}\n.panel .option-fields{grid-template-columns:minmax(0,1fr)}\n.panel #prefs .toast{bottom:20px}"
+const panelCSS = ".panel{\n  --accent:#1677e5;--tone:#82bcff;--surface:#222;--input:#292929;\n  --ink:#f2f2f2;--muted:#aaa;--subtle:#919191;--divider:#ffffff12;\n  --hover:#ffffff0e;--chosen:#1677e523;\n  color:var(--ink);background:#161616;color-scheme:dark;\n  font:14px/1.5 \"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif;\n  text-align:left;direction:ltr;letter-spacing:normal;user-select:none\n}\n*,*::before,*::after{box-sizing:border-box}\nbody,p,h1,h2,button,input,textarea,select{margin:0}\nbody{font:inherit}\nbutton>.wave{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;opacity:0}\n[hidden]{display:none!important}\nbutton,input,select,textarea{font:inherit;color:inherit;min-width:0;border:none;outline-offset:3px;accent-color:var(--accent)}\nbutton,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}\nbutton,select{transition:background-color .14s,color .14s}\nbutton{background:transparent;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;overflow:hidden;height:36px;padding:0 12px;border-radius:9px;color:#d0d0d0;white-space:nowrap;flex:none}\nbutton:hover:not(:disabled),select:hover{color:#fff;background-color:var(--hover)}\nbutton:active:not(:disabled){background-color:#ffffff18}\nbutton:disabled{cursor:default;opacity:.45}\nbutton:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--tone)}\nbutton.icon{width:36px;padding:0}\nsvg{display:block;flex:none;pointer-events:none}\nbutton.primary{background:var(--accent);color:#fff;font-weight:500;padding:0 20px}\nbutton.primary:hover:not(:disabled){background:#2584ee}\nbutton.primary:active:not(:disabled){background:#146bd0}\nbutton.primary:disabled{background:#383838;color:#aaa;opacity:1}\nselect{padding:0 12px;height:38px;background-color:var(--input);border-radius:9px}\n.field{\n  --pad:16px;--height:56px;display:flex;align-items:center;position:relative;\n  background:var(--input);min-height:var(--height);min-width:0;border-radius:12px;\n  padding-inline:var(--pad);cursor:text;transition:background-color .16s\n}\n.field:hover{background:#2e2e2e}\n.field:focus-within{background:#213349}\n.field input,.field textarea{\n  flex:1;background:transparent;min-width:0;width:100%;height:var(--height);padding:21px 0 5px;\n  caret-color:var(--tone);color:var(--ink);line-height:22px;outline:none;border-radius:0;user-select:text\n}\n.field input[type=number]{appearance:textfield}\n.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{appearance:none}\n.field :is(input,textarea)::placeholder{color:var(--subtle);opacity:0}\n.field :is(input,textarea):focus::placeholder{opacity:1;transition:opacity .08s .1s}\n.field>span{\n  position:absolute;left:var(--pad);right:var(--pad);top:calc((var(--height) - 22px)/2);\n  line-height:22px;transform-origin:top left;color:#bcbcbc;pointer-events:none;\n  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:transform .15s,color .15s\n}\n.field :is(input,textarea):is(:focus,:not(:placeholder-shown))~span{transform:translateY(calc(16px - var(--height)/2)) scale(.83);right:0}\n.field:focus-within>span{color:var(--tone)}\n.field small{margin-left:10px;font-size:13px;color:var(--muted)}\n.field:has(:user-invalid){background:#402b2b}\n.field:has(:user-invalid)>span{color:#ffafab}\n.toast{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;\n  max-width:calc(100% - 40px);padding:10px 17px;border-radius:10px;background:#414141;\n  color:#fff;font-size:13px;line-height:20px;overflow-wrap:anywhere;box-shadow:0 4px 20px #0003;pointer-events:none}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after,*::placeholder{transition:none!important;animation:none!important}}\nbody{min-height:100dvh;display:grid;place-items:center;padding:20px}\n#manager{\n  --gutter:22px;position:relative;display:flex;flex-direction:column;overflow:hidden;\n  width:min(620px,calc(100vw - 40px));height:min(552px,calc(100dvh - 40px));min-height:240px;\n  background:#1b1b1b;border-radius:14px;box-shadow:0 16px 54px #0003;\n  container:bdm-panel/size\n}\n.popup,.popup body{width:556px;height:496px;min-height:0;padding:0;overflow:hidden}\n.popup #manager{width:100%;height:100%;border-radius:0;box-shadow:none}\n#manager header,.brand,.utilities,#manager nav,.tools,.start,#filters,.search,#bulk,.pick-bar,.brief,.actions,.limitBox,.confirm{\n  display:flex;align-items:center;gap:8px\n}\n#manager header{padding:0 14px 0 var(--gutter);height:64px;border-bottom:1px solid var(--divider);gap:26px;flex:none}\n.brand{font-size:17px;letter-spacing:.2px;font-weight:650;color:#f4f4f4}\n#manager nav{height:100%;gap:4px}\n#manager nav button{height:100%;padding:0 11px;background:transparent;color:var(--muted);border-radius:0;position:relative}\n#manager nav button:focus-visible{outline-offset:-3px}\n#manager nav button:hover{color:white}\n#manager nav button[aria-pressed=true]{color:var(--tone);font-weight:600}\n#manager nav button[aria-pressed=true]::after{content:\"\";position:absolute;left:10px;right:10px;bottom:0;height:3px;background:var(--accent);border-radius:3px 3px 0 0}\n.utilities{margin-left:auto;gap:1px}\n.utilities button{color:#bbb}\n#scroll,#home,#add,#picker,#manager form{display:flex;flex-direction:column;flex:1;min-height:0}\n#scroll{position:relative}\n#manager .scrollable{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#505050 transparent;overflow-anchor:none}\n.form-page{display:flex;flex:1;flex-direction:column;position:relative;min-height:0}\n#formFields{padding:22px var(--gutter) 0}\n#manager .name{flex:none;margin:0 var(--gutter) 12px}\n#manager .field{--height:52px;--pad:14px;--input:#292929}\n#manager .urls{height:clamp(108px,calc(100cqh - 332px),220px);align-items:stretch;padding:27px 8px 10px 14px}\n#manager .urls textarea{height:100%;padding:0 6px 0 0;resize:none;scrollbar-width:thin;overflow-wrap:anywhere;line-height:22px}\n.urls textarea:not(:focus):placeholder-shown~span{color:#ccc}\n#manager .tools{gap:4px}\n#formFields .tools{margin:7px -9px 16px}\n#manager .tools button{font-size:13px;padding:0 9px;color:#cecece}\n#manager .tools button:hover{background:var(--hover);color:#fff}\n#options{padding:0 var(--gutter) 12px}\n#options summary{display:flex;align-items:center;justify-content:space-between;list-style:none;height:40px;padding:0 4px;color:#bbb;font-size:13px}\n#options summary:hover{color:white}\n#options:not([open]) svg{transform:rotate(180deg)}\n#options[open] summary{color:var(--tone)}\n.option-fields{position:absolute;inset:0 0 116px;display:grid;align-content:start;gap:12px;padding:22px var(--gutter) 14px}\n.form-page:has(#options[open]) #formFields{visibility:hidden}\n.start,.pick-bar,#bulk{padding:14px var(--gutter);flex:none;border-top:1px solid var(--divider)}\n.start .primary,.pick-bar .primary{height:38px;min-width:96px;margin-left:auto}\n#when{background:var(--input);font-size:13px}\n#date{padding:8px 10px;border-radius:9px;background:var(--input);font-size:13px;min-width:0}\n#message.toast{bottom:76px}\n#manager:has(#home:not([hidden])) #message{bottom:auto;top:66px}\n#filters,#picker .tools{gap:10px;padding:16px var(--gutter) 13px;flex:none}\n#filters select,#picker select{font-size:13px;min-width:98px}\n.search{display:flex;min-width:0;flex:1;height:38px;padding:0 12px;border-radius:10px;background:var(--input);color:var(--muted);cursor:text}\n.search:focus-within{background:#213349;color:var(--tone)}\n.search input{flex:1;outline:none;padding:0;background:transparent;color:var(--ink);font-size:13px;user-select:text}\n.search input::placeholder{color:var(--muted)}\n#choices{padding:0 calc(var(--gutter) - 8px)}\n#choices[aria-busy=true] button{cursor:progress}\n#choices :is(label,button){content-visibility:auto;contain-intrinsic-height:58px}\n#choices :is(button,label){width:100%;height:58px;display:flex;justify-content:flex-start;gap:12px;align-items:center;cursor:pointer;padding:6px 12px;border-radius:9px;font-size:13px;text-align:left;white-space:nowrap}\n#choices label:hover{background:var(--hover)}\n#choices label:has(:checked){background:var(--chosen)}\n#choices input{width:16px;height:16px;flex:none}\n#choices span{display:block;overflow:hidden;flex:1;min-width:0;text-overflow:ellipsis;color:#eee}\n#choices small{display:block;text-overflow:ellipsis;overflow:hidden;font-size:12px;color:var(--subtle)}\n#choices em,#count{font-style:normal;font-size:12px;color:var(--muted)}\n.pick-bar{min-height:64px}\n#none,.no-results{color:var(--muted);text-align:center;padding:60px 12px;font-size:14px}\n#tasks article{padding:18px var(--gutter);font-size:13px}\n#taskList{scrollbar-gutter:stable}\n#tasks article+article{border-top:1px solid var(--divider)}\n.brief{justify-content:space-between;min-height:26px}\n.brief b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;unicode-bidi:plaintext}\n.brief span{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:53%;font-variant-numeric:tabular-nums}\n.meter{height:6px;background:#3b3b3b;border-radius:3px;margin:9px 0 7px}\n.meter i{display:block;height:100%;border-radius:inherit;background:var(--accent)}\n[data-state=paused] .meter i,[data-state=complete] .meter i{background:#939393}\n.transfer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aaa;font-size:12px;font-variant-numeric:tabular-nums;min-height:18px}\n.transfer span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n.transfer span:last-child{flex:none}\n#tasks .metrics{margin:13px 0 4px}\n#tasks .metrics :is(.file,.server,.progress){display:none}\n#tasks .metrics .bar{margin-top:10px}\n#tasks .metrics .toggle{background:transparent;padding-inline:0;color:#bbb}\n.actions,.limitBox,.confirm{justify-content:flex-end;margin-top:10px;flex-wrap:wrap;gap:6px}\n.actions button,.confirm button,.limitBox button{height:32px;padding:0 11px;border-radius:8px;background-color:#323232}\n.actions button:hover,.confirm button:hover{background:#3c3c3c}\n.actions .cmd{color:var(--tone);background-color:var(--chosen)}\n.actions .copy{width:78px}\n.actions .speedBtn[data-limited]{color:var(--tone);background-color:var(--chosen)}\n.actions .details{margin-right:auto;color:#bbb;background:transparent;padding-inline:4px}\n.details[aria-expanded=true] svg{transform:rotate(180deg)}\n.confirm .danger{background:#444;color:#fff}\n.confirm span{margin-right:auto}\n.limitBox .field{max-width:205px}\n.error{margin-top:6px;color:#f1b7ad;overflow-wrap:anywhere}\n#bulk{justify-content:space-between;gap:2px;padding-block:10px}\n#bulk button{font-size:13px;flex:1;padding:0 5px}\n@container bdm-panel (max-width:490px){\n  #manager header{padding:0 10px;gap:12px;height:56px}\n  .brand{font-size:0;gap:0}\n  #manager nav{gap:0}\n  .utilities{gap:0}\n  .utilities button{width:32px}\n  #formFields,#filters,.start,#picker .tools,.pick-bar,#tasks article,#bulk{padding-inline:14px}\n  #formFields .tools{gap:0;margin-inline:-6px}\n  #manager .tools button{padding-inline:6px;gap:4px}\n  #filters{display:grid;grid-template-columns:1fr 1fr}\n  #filters .search{grid-column:1/-1}\n  #bulk{display:grid;grid-template-columns:1fr 1fr}\n  .start{flex-wrap:wrap;gap:8px}\n  #date{order:3;width:100%}\n  #options,.option-fields{padding-inline:14px}\n  #manager .name{margin-inline:14px}\n  .actions{gap:4px}\n  .actions button,.actions .copy{width:auto;min-width:44px;padding:0 7px;font-size:12px}\n  .actions .details{gap:2px}\n  #manager .urls{height:110px}\n}\n@media(max-width:480px), (max-height:440px){\n  body{padding:8px}\n  #manager{width:calc(100vw - 16px);height:calc(100dvh - 16px)}\n}\n@container bdm-panel (max-height:420px){\n  #manager header{height:48px}\n  #formFields,.option-fields{padding-top:12px}\n  #options{padding-bottom:0}\n  .option-fields{bottom:96px}\n  #manager .name{margin-bottom:4px}\n  .start,.pick-bar{padding-block:8px}\n}\n@container bdm-panel (max-height:370px){\n  #manager form,#home{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}\n  #home #taskList{flex:none;overflow:visible}\n  .form-page{min-height:300px}\n  #bulk{padding-block:4px}\n}\n@container bdm-panel (max-width:355px){\n  #manager header{gap:6px}\n  #manager nav button{padding-inline:7px;font-size:13px}\n  #manager .tools button{font-size:12px}\n  #formFields .tools svg,.brand{display:none}\n  .utilities button{width:29px}\n  .start .primary{min-width:76px;padding-inline:12px}\n  .actions button,.actions .copy{padding-inline:4px;min-width:36px}\n  .actions .copy{width:56px}\n  .actions .details{padding-inline:0}\n  .actions .front{order:1}\n}\n@container bdm-panel (max-width:275px){\n  #manager header{padding:0 4px;gap:2px}\n  #manager .tools button{padding-inline:4px}\n  #manager nav button{padding-inline:5px}\n  #picker select{min-width:76px;padding-inline:4px}\n}\n#prefs{background:#161616;height:100dvh;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable;overscroll-behavior:contain;color:var(--ink);font-size:15px}\n.settings-layout{\n  display:grid;grid-template-columns:218px minmax(0,1fr) 36px;grid-template-rows:64px auto auto 1fr;\n  grid-template-areas:\"brand . close\" \"nav body body\" \"reset body body\" \". body body\";\n  align-items:start;column-gap:clamp(40px,6vw,92px);max-width:1080px;\n  margin:0 auto;padding:clamp(32px,7vh,90px) 44px 58px\n}\n#prefs .identity{grid-area:brand;display:flex;align-items:center;gap:11px;padding-left:13px;height:40px}\n#prefs strong{font-size:19px;font-weight:600}\n#version{font-size:12px;color:var(--subtle);font-variant-numeric:tabular-nums}\n#prefs #back{grid-area:close;color:var(--muted);margin-top:2px}\n#prefs #back:hover{color:#fff}\n#prefs nav{display:flex;grid-area:nav;gap:5px;flex-direction:column}\n#prefs nav button,#reset{height:46px;border-radius:12px;justify-content:flex-start;gap:16px;padding:0 18px;width:100%}\n#prefs nav button[aria-pressed=true]{background:var(--chosen);color:var(--tone);font-weight:600}\n#prefs #reset{grid-area:reset;color:var(--muted);margin-top:26px}\n#prefs #reset:hover{color:var(--ink)}\n.settings-body{grid-area:body;min-width:0}\n#prefs h1{font-size:26px;line-height:42px;font-weight:600;margin-bottom:24px}\n#prefs h2{font-size:16px;font-weight:500;margin:34px 0 14px}\n#prefs .settings-body p{font-size:13px;color:var(--subtle);margin:12px 0 0 4px;min-height:20px}\n#prefs .group{background:var(--surface);border-radius:14px;padding-inline:22px}\n#prefs .group>label{display:flex;align-items:center;justify-content:space-between;min-height:66px;padding-block:17px;gap:12px;cursor:pointer}\n#prefs .group>label+label{border-top:1px solid var(--divider)}\n#prefs .switch-row small{display:block;color:var(--muted);font-size:13px;margin-top:4px}\n#prefs .field{--input:#252525}\n#prefs .field+.field{margin-top:12px}\n#prefs input[role=switch]{appearance:none;cursor:pointer;background:#505050;width:42px;height:24px;padding:3px;border-radius:12px;flex:none;transition:background-color .16s}\n#prefs input[role=switch]::before{content:\"\";display:block;border-radius:50%;background:white;width:18px;height:18px;transition:transform .16s}\n#prefs input[role=switch]:checked{background:var(--accent)}\n#prefs input[role=switch]:checked::before{transform:translateX(18px)}\n#prefs .group>.slider{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;cursor:default;padding:18px 0 15px}\n#prefs .rail{grid-column:1/-1;position:relative;height:24px;isolation:isolate}\n#prefs .rail::before,#prefs .rail::after,#prefs .rail i{position:absolute;content:\"\";border-radius:2px;pointer-events:none}\n#prefs .rail::before{inset:10px 0;background:#444}\n#prefs .rail::after{width:2px;height:10px;top:7px;left:calc(6px + (100% - 14px) * var(--origin));background:#898989}\n#prefs .rail i{top:10px;height:4px;background:var(--accent);left:calc(7px + (100% - 14px) * var(--left));right:calc(7px + (100% - 14px) * var(--right))}\n#prefs .rail input{appearance:none;position:absolute;inset:0;z-index:1;height:24px;width:100%;padding:0;background:transparent;outline:none}\n#prefs .rail input::-webkit-slider-runnable-track{height:24px;background:transparent}\n#prefs .rail input::-webkit-slider-thumb{appearance:none;background:#fff;width:14px;height:14px;margin-top:5px;border-radius:50%;box-shadow:0 1px 3px #0005}\n#prefs .rail input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--accent)}\n#prefs output{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;color:#ccc}\n#prefs .changed output{color:var(--tone);font-weight:600}\n#prefs .toast{position:fixed}\n@media(max-width:760px){\n  .settings-layout{padding:20px clamp(16px,5vw,36px) 32px;grid-template-columns:minmax(0,1fr) auto 36px;\n    grid-template-areas:\"brand reset close\" \"nav nav nav\" \"body body body\";grid-template-rows:54px auto auto;column-gap:0}\n  #prefs .identity{padding:0}\n  #prefs .identity img{width:30px;height:30px}\n  #prefs nav{flex-direction:row;background:var(--surface);border-radius:12px;padding:4px;gap:0;margin-bottom:20px}\n  #prefs nav button{padding:0;flex:1;justify-content:center;gap:7px;height:38px;border-radius:9px;font-size:14px}\n  #prefs #reset{margin:2px 4px 0 0;justify-content:center;height:36px;font-size:13px;gap:6px;padding:0 10px;width:auto}\n  #prefs .group{padding-inline:16px}\n  #prefs h1{font-size:21px;line-height:32px;margin:0 0 14px}\n  #prefs h2{margin-top:24px}\n  #prefs .switch-row small{font-size:12px}\n}\n@media(max-width:510px){#prefs nav button svg{display:none}}\n@media(max-width:390px){#prefs #reset svg{display:none}#prefs .identity{gap:7px}#prefs strong{font-size:16px}}\n@media(max-width:305px){#version{display:none}}\n@media(prefers-reduced-motion:reduce){#prefs input[role=switch],#prefs input[role=switch]::before{transition:none}}\n.panel{position:fixed;inset:0;display:grid;place-items:center;background:#0005;z-index:2147483647;overscroll-behavior:contain}\n.panel #manager{width:min(556px,calc(100vw - 24px));height:min(496px,calc(100dvh - 24px));min-height:0;box-shadow:0 8px 48px #0005}\n.panel #library,.panel #expand,.panel #files,.panel label:has(#subdir),.panel [data-state=complete] .cmd{display:none}\n.panel #prefs{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}\n.panel .option-fields{grid-template-columns:minmax(0,1fr)}\n.panel #prefs .toast{bottom:20px}"
 const defaults = {
   auto:true, limit:32, simultaneous:2, perSite:2, speedLimit:0, globalLimit:0, maxRetries:3,
   sortFiles:false, saveAs:false, folder:'', skip:'', floating:true, types:''
@@ -157,10 +157,14 @@ const reserved = /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|(?:com|lpt)[0-9¹
 const encoder = new TextEncoder();
 
 function cleanName(value) {
+  return usableName(value) || 'download';
+}
+
+function usableName(value) {
   let name = String(value ?? '').split(/[\\/]/).pop().toWellFormed().normalize('NFC')
     .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
     .replace(/[<>:"|?*]/g, '_').replace(/^[\s.]+|(?<![\s.])[\s.]+$/g, '');
-  if (!name) return 'download';
+  if (!name) return '';
   if (reserved.test(name)) name = '_' + name;
 
   // 给浏览器追加的重名序号和临时后缀留出空间。
@@ -185,30 +189,68 @@ function extendedName(raw) {
   try { return decodeURIComponent(parts[2]); } catch { return ''; }
 }
 
+function plainName(raw) {
+  // 部分站点把 UTF8 字节直接放在 filename 中，Fetch 按单字节返回。
+  if (/[\xc2-\xf4][\x80-\xbf]/.test(raw) && !/[^\x00-\xff]/.test(raw)) {
+    try {
+      const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+      raw = new TextDecoder('utf-8', {fatal:true}).decode(bytes);
+    } catch {}
+  }
+  try { return decodeURIComponent(raw); } catch { return raw; }
+}
+
 function filename(url, disposition, suggested = '') {
   const params = /(?:^|;)\s*([^;=\s]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;"]*))/g;
   let fallback = '';
   for (const [, key, quoted, bare] of String(disposition ?? '').matchAll(params)) {
     const value = quoted?.replace(/\\(["\\])/g, '$1') ?? bare.trim();
     if (key.toLowerCase() === 'filename*') {
-      const decoded = extendedName(value);
-      if (decoded.trim()) return cleanName(decoded);
+      const decoded = usableName(extendedName(value));
+      if (decoded) return decoded;
     }
-    if (key.toLowerCase() === 'filename' && value.trim()) fallback ||= value;
+    if (key.toLowerCase() === 'filename') fallback ||= usableName(plainName(value));
   }
-  if (fallback || suggested) return cleanName(fallback || suggested);
+  fallback ||= usableName(suggested);
+  if (fallback) return fallback;
   const address = httpUrl(url);
   if (!address) return 'download';
   const last = new URL(address).pathname.split('/').pop();
   try { return cleanName(decodeURIComponent(last)); } catch { return cleanName(last); }
 }
+function downloadLinks(input) {
+  const batch = Array.isArray(input)
+  if (batch && (!input.length || input.length>100)) return {error:'每批请添加 1 至 100 个链接'}
+  const urls = (batch ? input : [input]).map(httpUrl)
+  if (urls.some(url=>!url || url.length>32768)) return {error:'请输入有效的 HTTP 或 HTTPS 文件链接'}
+  return batch ? {cmd:'batch',urls} : {cmd:'add',url:urls[0]}
+}
+
 // 会单独传入网页执行，只读取已有元素。
 function collectPageLinks() {
   const links = new Map()
+  function mediaType(name) {
+    const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1]
+    if (/^(mp4|m4v|mkv|webm|mov|avi|wmv|flv|mpeg|mpg|ts|m2ts|mts|3gp|ogv|vob)$/i.test(ext)) return '视频'
+    if (/^(mp3|flac|aac|wav|ogg|opus|m4a|m4b|wma|aiff|alac|oga|ape|weba|amr)$/i.test(ext)) return '音频'
+    if (/^(png|apng|jpe?g|jfif|gif|svg|bmp|webp|avif|tiff?|ico|heic|heif|jxl)$/i.test(ext)) return '图片'
+  }
+  function detect(el, name) {
+    const mime = el.getAttribute('type')?.split(';', 1)[0].trim().toLowerCase() || ''
+    if (mime.startsWith('image/')) return '图片'
+    if (mime.startsWith('audio/')) return '音频'
+    if (mime.startsWith('video/')) return '视频'
+    const media = mediaType(el.getAttribute('download')) || mediaType(name)
+    if (media) return media
+    if (el.hasAttribute('download') || (mime.startsWith('application/') && mime !== 'application/xhtml+xml')) return '文件'
+    if (mime === 'text/html' || mime === 'application/xhtml+xml') return '网页'
+    const ext = /\.([a-z0-9]{1,16})$/i.exec(name)?.[1]
+    return ext && !/^(s?html?|xhtml|php\d*|aspx?|jsp|do|action|cgi)$/i.test(ext) ? '文件' : '网页'
+  }
   function add(raw, el, hint) {
     if (!raw || links.size >= 500 || raw.length > 32768) return
     raw = raw.trim()
-    if (!raw || raw.startsWith('#') || /^(?:null|undefined|about:blank)$/i.test(raw) || /[\p{Cc}\\]|\{\{|\$\{/u.test(raw)) return
+    if (!raw || raw.startsWith('#') || /^(?:null|undefined|about:blank)$/i.test(raw) || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\\]|\{\{|\$\{/u.test(raw)) return
     let u
     try { u = new URL(raw, el.baseURI || document.baseURI) } catch { return }
     if (!/^https?:$/.test(u.protocol) || u.username || u.password) return
@@ -217,18 +259,14 @@ function collectPageLinks() {
     if (url.length > 32768) return
     let name = u.pathname.split('/').pop()
     try { name = decodeURIComponent(name) } catch {}
-    const ext = /\.([a-z0-9]{1,16})$/i.exec(name)?.[1] || ''
-    const kind = hint ||
-      (/^(mp4|m4v|mkv|webm|mov|avi|wmv|flv|mpeg|mpg|ts|3gp|ogv)$/i.test(ext) ? '视频' :
-       /^(mp3|flac|aac|wav|ogg|opus|m4a|wma|aiff|alac|oga)$/i.test(ext) ? '音频' :
-       /^(png|jpe?g|gif|svg|bmp|webp|avif|tiff?|ico|heic|jxl)$/i.test(ext) ? '图片' :
-       el.hasAttribute('download') || (ext && !/^(s?html?|xhtml|php\d*|aspx?|jsp|do|action|cgi)$/i.test(ext)) ? '文件' : '网页')
+    const kind = hint || detect(el, name)
     const old = links.get(url)
-    if (old && (old.kind === kind || (!hint && old.kind !== '网页'))) return
+    if (old && (old.kind === kind || kind === '网页' || (old.kind !== '网页' && kind === '文件'))) return
     const title = el.getAttribute('download') || el.getAttribute('alt') || el.getAttribute('title') ||
       el.getAttribute('aria-label') || (el.localName === 'a' && el.textContent) || ''
     const label = title.slice(0, 256).replace(/\s+/g, ' ').trim() || old?.label || name || u.hostname
-    links.set(url, {url, label:label.slice(0, 160), kind})
+    const safeLabel = label.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim() || u.hostname
+    links.set(url, {url, label:safeLabel.slice(0, 160).toWellFormed(), kind})
   }
   function alternatives(srcset, el) {
     if (!srcset) return
@@ -294,13 +332,14 @@ function collectPageLinks() {
 
 function parseLinks(text) {
   const links = new Set()
+  const expanded = new Set()
   const range = /\[(\d+)-(\d+)\]/
   const tooMany = '每次最多添加 100 个链接'
   for (const [i, raw] of String(text ?? '').split(/\r\n?|\n/).entries()) {
-    const line = raw.trim()
-    if (!line || line.startsWith('#')) continue
+    const line = raw.split('#', 1)[0].trim()
+    if (!line) continue
     const where = '第 ' + (i + 1) + ' 行'
-    if (line.length > 32768 || /\s+https?:\/\//i.test(line)) throw new Error(where + '的链接无效')
+    if (line.length > 32768 || /\shttps?:\/\//i.test(line)) throw new Error(where + '的链接无效')
     if (/\[(?:\d+-|-\d+)\]/.test(line)) throw new Error(where + '的数字范围不完整')
     function add(value) {
       const url = httpUrl(value)
@@ -310,6 +349,8 @@ function parseLinks(text) {
     }
     const match = range.exec(line)
     if (!match) { add(line); continue }
+    if (expanded.has(line)) continue
+    expanded.add(line)
     const [part, first, last] = match
     const after = line.slice(match.index + part.length)
     if (range.test(after)) throw new Error(where + '只能使用一个数字范围')
@@ -326,18 +367,19 @@ function parseLinks(text) {
 
 const types = new Map()
 for (const [type, names] of Object.entries({
-  压缩包:'zip rar 7z tar gz tgz bz2 tbz2 xz txz zst lz lzma cab iso',
-  程序:'exe msi msix appx apk deb rpm dmg pkg crx jar appimage whl',
-  视频:'mp4 m4v mkv webm mov avi wmv flv mpeg mpg ts 3gp ogv',
-  音频:'mp3 flac aac wav ogg opus m4a wma aiff alac oga',
-  图片:'png jpg jpeg gif svg bmp webp avif tif tiff ico heic jxl',
-  文档:'pdf doc docx xls xlsx ppt pptx rtf txt csv md odt ods odp epub mobi azw3'
+  压缩包:'zip rar 7z tar gz tgz bz2 tbz tbz2 xz txz zst tzst lz lzma lz4 cab iso',
+  程序:'exe msi msix msixbundle appx appxbundle apk deb rpm dmg pkg crx jar appimage whl',
+  视频:'mp4 m4v mkv webm mov avi wmv flv mpeg mpg ts m2ts mts 3gp ogv vob',
+  音频:'mp3 flac aac wav ogg opus m4a m4b wma aiff alac oga ape weba amr',
+  图片:'png apng jpg jpeg jfif gif svg bmp webp avif tif tiff ico heic heif jxl',
+  文档:'pdf doc docx docm xls xlsx xlsm xlsb ppt pptx pptm rtf txt csv tsv md odt ods odp epub mobi azw3'
 })) {
   for (const ext of names.split(' ')) types.set(ext, type)
 }
 
 function category(name) {
-  const ext = /\.([a-z0-9]+)$/i.exec(String(name).split(/[?#]/, 1)[0])?.[1]
+  const path = /^https?:\/\//i.test(name) ? String(name).split(/[?#]/, 1)[0] : String(name).split('?', 1)[0]
+  const ext = /\.([a-z0-9]+)$/i.exec(path)?.[1]
   return types.get(ext?.toLowerCase()) || '其他'
 }
 // SHA-256 仅用于核对已下载文件。按顺序处理字节，保留末尾不足 64 字节的部分。
@@ -429,7 +471,28 @@ class Sha256 {
     return Array.from(this.state, n => n.toString(16).padStart(8, '0')).join('')
   }
 }
-function gmFetch(url, {headers = {}, signal} = {}) {
+function gmHeaders(raw) {
+  const result = new Headers()
+  for (const line of raw.split(/\r?\n/)) {
+    const i = line.indexOf(':')
+    if (i <= 0) continue
+    const name = line.slice(0, i)
+    if (!/^[!#$%&'*+.^_\x60|~a-z0-9-]+$/i.test(name)) continue
+    let value = line.slice(i + 1)
+    if (/[\x00-\x08\x0a-\x1f\x7f]/.test(value)) continue
+    if (/[^\x00-\xff]/.test(value)) {
+      if (name.toLowerCase() !== 'content-disposition') continue
+      // 部分脚本管理器已解码中文，转回 Headers 接受的单字节字符串。
+      const bytes = new TextEncoder().encode(value)
+      value = ''
+      for (const byte of bytes) value += String.fromCharCode(byte)
+    }
+    result.append(name, value)
+  }
+  return result
+}
+
+function gmFetch(url, {headers = {}, signal, onProgress} = {}) {
   return new Promise((resolve, reject) => {
     signal?.throwIfAborted()
     const streaming = typeof GM_info !== 'undefined' && GM_info?.scriptHandler === 'Tampermonkey'
@@ -439,15 +502,26 @@ function gmFetch(url, {headers = {}, signal} = {}) {
     const requested = match ? +match[2] - Number(match[1]) + (match[1] ? 1 : 0) : Infinity
     const hard = message => Object.assign(new Error(message), {hard:true})
     const tooLarge = () => hard('当前脚本管理器单次缓冲上限为 256 MiB，请改用浏览器下载')
-    let handle, stream, reader, sink, done = false, status, finalUrl, responseHeaders
+    let handle, stream, reader, sink, done = false, status, finalUrl, rawHeaders, responseHeaders
+    let loaded = false, read = 0, expected, reading = false, endTimer, lastProgress = 0
+
+    function asBytes(data) {
+      if (data instanceof Uint8Array) return data
+      if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+      if (Object.prototype.toString.call(data) === '[object ArrayBuffer]') return new Uint8Array(data)
+      throw hard('脚本管理器未提供二进制数据，请改用浏览器下载')
+    }
 
     function finish(abort) {
       done = true
+      clearTimeout(endTimer)
       signal?.removeEventListener('abort', cancel)
       if (abort) {
-        reader?.cancel().catch(() => {})
-        handle?.abort()
+        const source = reader || stream
+        source?.cancel().catch(() => {})
+        handle?.abort?.()
       }
+      reader?.releaseLock()
     }
     function fail(error) {
       if (done) return
@@ -457,20 +531,32 @@ function gmFetch(url, {headers = {}, signal} = {}) {
     }
     function cancel() { fail(signal.reason) }
 
+    // 部分流在 onload 后不会发出 done。只在未编码响应的字节数完全吻合时收尾。
+    function checkEnd() {
+      if (!loaded || !reading || read !== expected || endTimer != null) return
+      endTimer = setTimeout(() => {
+        endTimer = null
+        if (done || !reading || read !== expected) return
+        sink.close()
+        reader.cancel().catch(()=>{})
+        finish(false)
+      }, 30)
+    }
+
     function receive(r, complete = false) {
-      if (done || sink) return
+      if (done) return
+      if (complete) loaded = true
+      if (sink) return checkEnd()
       try {
         if (r.status) status = r.status
         if (r.finalUrl) finalUrl = r.finalUrl
-        if (r.responseHeaders) {
-          responseHeaders = new Headers()
-          for (const line of r.responseHeaders.split(/\r?\n/)) {
-            const i = line.indexOf(':')
-            if (i > 0 && /^[\t\x20-\xff]+$/.test(line)) responseHeaders.append(line.slice(0,i).trim(), line.slice(i+1).trim())
-          }
+        if (r.responseHeaders && r.responseHeaders !== rawHeaders) {
+          rawHeaders = r.responseHeaders
+          responseHeaders = gmHeaders(rawHeaders)
         }
         if (r.response?.getReader) stream = r.response
-        if (!streaming && Math.max(r.loaded || 0, range ? 0 : r.total || 0) > cap) return fail(tooLarge())
+        const full = !range || (status === 200 && range === 'bytes=0-0')
+        if (!streaming && Math.max(r.loaded || 0, full ? r.total || 0 : 0) > cap) return fail(tooLarge())
         if (!status) {
           if (complete) fail(new Error('下载请求失败'))
           return
@@ -482,7 +568,17 @@ function gmFetch(url, {headers = {}, signal} = {}) {
           finish(true)
           return
         }
-        const length = Number(info.headers.get('Content-Length'))
+        const rawLength = info.headers.get('Content-Length')
+        const length = Number(rawLength)
+        if (streaming && /^(?:identity)?$/i.test(info.headers.get('Content-Encoding') || '')) {
+          if (/^\d+$/.test(rawLength) && Number.isSafeInteger(length)) expected = length
+          else if (status === 206 && rawLength === null) {
+            const part = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(info.headers.get('Content-Range') || '')
+            if (part && +part[1]<=+part[2] && +part[2]<+part[3] && Number.isSafeInteger(+part[3])) {
+              expected = +part[2]-part[1]+1
+            }
+          }
+        }
         if (status === 206 && Math.max(length, r.loaded || 0) > requested) {
           return fail(hard('服务器返回的分段过长，已停止下载'))
         }
@@ -492,26 +588,28 @@ function gmFetch(url, {headers = {}, signal} = {}) {
           const data = r.response
           if ((data?.byteLength ?? data?.size) > cap) return fail(tooLarge())
           if (data?.stream) stream = data.stream()
-          else if (data?.byteLength != null) {
-            const bytes = new Uint8Array(data)
+          else {
+            const bytes = data == null && rawLength === '0' ? new Uint8Array() : asBytes(data)
             let at = 0
             stream = new ReadableStream({pull(c) {
               if (at >= bytes.length) return c.close()
               c.enqueue(bytes.subarray(at, at + 65536))
               at += 65536
             }})
-          } else return fail(hard('脚本管理器未提供二进制数据，请改用浏览器下载'))
+          }
         }
         reader = stream.getReader()
-        let read = 0
         info.body = new ReadableStream({
           start(c) { sink = c },
           async pull(c) {
             try {
+              reading = true
+              checkEnd()
               const chunk = await reader.read()
+              reading = false
               if (done) return
               if (chunk.done) { c.close(); finish(false); return }
-              const bytes = chunk.value instanceof Uint8Array ? chunk.value : new Uint8Array(chunk.value)
+              const bytes = asBytes(chunk.value)
               read += bytes.byteLength
               if (status === 206 && read > requested) return fail(hard('服务器返回的分段过长，已停止下载'))
               c.enqueue(bytes)
@@ -522,20 +620,33 @@ function gmFetch(url, {headers = {}, signal} = {}) {
         resolve(info)
       } catch (error) { fail(error) }
     }
+    function progress(r) {
+      receive(r)
+      // 缓冲模式在 onload 前无法读取字节，只有有效的新进度才能重置空闲计时。
+      if (!onProgress || streaming || stream || done || r.error || r.status === 0) return
+      if (status && status !== 200 && status !== 206) return
+      const n = r.loaded
+      if (!Number.isSafeInteger(n) || n <= lastProgress || (r.total > 0 && n > r.total)) return
+      const length = responseHeaders?.get('Content-Length')
+      const max = status === 200 ? cap : Math.min(cap, requested)
+      if (n > max || (length != null && !(/^\d+$/.test(length) && n <= +length && +length <= max))) return
+      lastProgress = n
+      try { onProgress() } catch (error) { fail(error) }
+    }
     signal?.addEventListener('abort', cancel, {once:true})
     try {
       handle = GM_xmlhttpRequest({
         method:'GET', url, headers, nocache:true,
         anonymous:new URL(url).origin !== location.origin,
         responseType:streaming ? 'stream' : 'arraybuffer',
-        onloadstart:r => receive(r), onprogress:r => receive(r),
+        onloadstart:r => receive(r), onprogress:progress,
         onreadystatechange:r => { if (r.readyState >= 2) receive(r) },
         onload:r => receive(r,true),
         onabort:() => fail(new DOMException('请求已取消','AbortError')),
         ontimeout:() => fail(new Error('下载请求超时')),
         onerror:() => fail(new Error('网络请求失败，请检查网络或站点授权'))
       })
-      if (done) handle?.abort()
+      if (done) handle?.abort?.()
     } catch (error) { fail(error) }
   })
 }
@@ -553,49 +664,120 @@ function fields(bytes) {
   return [p => v.getUint16(p, true), p => v.getUint32(p, true)]
 }
 
-async function collect(stream, size, signal) {
-  const data = new Uint8Array(size)
+const table = Uint32Array.from({length:256}, (_, c) => {
+  for (let i = 0; i < 8; i++) c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0)
+  return c
+})
+
+function zipCRC(bytes, previous = 0) {
+  let c = ~previous
+  for (let i = 0; i < bytes.length; i++) c = table[(c ^ bytes[i]) & 255] ^ (c >>> 8)
+  return ~c >>> 0
+}
+
+// 限制每次交给解压器的数据量，避免异常压缩流在校验输出长度前一次膨胀过大。
+function inflate(stream, size) {
+  requireZip(typeof DecompressionStream === 'function', '当前浏览器不支持 Deflate 解压')
   const reader = stream.getReader()
-  let pos = 0
+  let pending
+  return new ReadableStream({
+    async pull(controller) {
+      if (!pending?.length) {
+        const {done, value} = await reader.read()
+        if (done) {
+          requireZip(size === 0, changed)
+          controller.close()
+          return
+        }
+        size -= value.length
+        requireZip(size >= 0, changed)
+        pending = value
+      }
+      controller.enqueue(pending.subarray(0,8192))
+      pending = pending.subarray(8192)
+    },
+    cancel() { return reader.cancel() }
+  }).pipeThrough(new DecompressionStream('deflate-raw'))
+}
+
+async function collect(stream, size, signal, entry) {
+  signal.throwIfAborted()
+  if (entry?.method === 8) {
+    stream = inflate(stream, size)
+    size = entry.size
+  }
+  const data = entry ? [] : new Uint8Array(size)
+  const reader = stream.getReader()
+  const cancel = () => reader.cancel().catch(() => {})
+  signal.addEventListener('abort', cancel, {once:true})
+  let pos = 0, crc = 0, yielded = performance.now(), flushed = 0
+  const parts = []
   try {
     while (true) {
-      signal.throwIfAborted()
       const {done, value} = await reader.read()
+      signal.throwIfAborted()
       if (done) break
       requireZip(pos + value.length <= size, '文件超出声明大小')
-      data.set(value, pos)
+      if (!entry) data.set(value, pos)
       pos += value.length
+      if (!entry || !value.length) continue
+      // 一边读取一边校验并生成文件块，不为原始文件和解压结果各分配一份大数组。
+      crc = zipCRC(value, crc)
+      parts.push(value)
+      if (pos === size || pos - flushed >= 1048576 || parts.length >= 256) {
+        data.push(new Blob(parts))
+        parts.length = 0
+        flushed = pos
+        if (performance.now() - yielded >= 32) {
+          await new Promise(resolve => setTimeout(resolve, 0))
+          signal.throwIfAborted()
+          yielded = performance.now()
+        }
+      }
     }
     requireZip(pos === size, '文件长度不符，请重新读取')
-    return data
+    if (!entry) return data
+    requireZip(crc === entry.crc, '文件校验失败，已停止提取')
+    return new Blob(data, {type:'application/octet-stream'})
   } finally {
-    reader.cancel().catch(() => {})
+    signal.removeEventListener('abort', cancel)
+    cancel()
   }
 }
 
 // 首次读取尾部，后续只接受相同版本、相同来源的精确范围。
-async function read(a, start, size, signal, inflateSize) {
-  const first = start === null
-  const headers = {Range:first ? 'bytes=-' + tailSize : 'bytes=' + start + '-' + (start + size - 1)}
+async function read(a, start, size, signal, entry) {
+  signal?.throwIfAborted()
+  const first = !a.version
+  const suffix = start === null
+  const headers = {Range:suffix ? 'bytes=-' + size : 'bytes=' + start + '-' + (start + size - 1)}
   if (!first) headers['If-Range'] = a.version
   const stop = new AbortController()
   const abort = AbortSignal.any([stop.signal, AbortSignal.timeout(90000), ...(signal ? [signal] : [])])
   try {
     const r = await fetch(a.url, {headers, signal:abort, cache:'no-store', credentials:'include', referrerPolicy:'no-referrer'})
-    requireZip(r.status === 206, first ? '服务器不支持预览所需的分段读取' : changed)
+    abort.throwIfAborted()
     const h = r.headers
-    requireZip(!h.has('Content-Encoding') || h.get('Content-Encoding') === 'identity', changed)
+    if (suffix && ([400,416].includes(r.status) || (r.status === 200 && /^bytes$/i.test(h.get('Accept-Ranges'))))) return null
+    if (r.status === 401 || r.status === 403) throw new Error('访问被拒绝，请检查登录状态或链接有效期')
+    if (r.status === 404) throw new Error('找不到 ZIP 文件，请检查链接')
+    if (r.status === 429) throw new Error('服务器限制了请求频率，请稍后重试')
+    if (r.status >= 400 && ![412,416].includes(r.status)) throw new Error('读取 ZIP 失败，服务器响应 ' + r.status)
+    requireZip(r.status === 206, first ? '服务器不支持预览所需的分段读取' : changed)
+    requireZip(!h.has('Content-Encoding') || /^identity$/i.test(h.get('Content-Encoding')), '服务器对分段进行了额外编码，无法预览')
     const range = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(h.get('Content-Range'))
     requireZip(range, changed)
     if (first) {
       a.total = +range[3]
       requireZip(a.total < 0xffffffff, '不支持超过 4 GiB 的 ZIP')
       requireZip(a.total >= 22)
-      size = Math.min(a.total, tailSize)
-      start = a.total - size
+      if (suffix) {
+        size = Math.min(a.total, size)
+        start = a.total - size
+      }
       const tag = h.get('ETag')
       const date = h.get('Last-Modified')
-      if (/^"[^"]*"$/.test(tag || '')) {
+      if (/^"[!#-~\x80-\xff]*"$/.test(tag || '')) {
         a.header = 'ETag'
         a.version = tag
       } else {
@@ -606,20 +788,11 @@ async function read(a, start, size, signal, inflateSize) {
       a.url = httpUrl(r.url)
       requireZip(a.url, changed)
     }
-    requireZip(r.url === a.url && h.get(a.header) === a.version &&
+    const length = h.get('Content-Length')
+    requireZip(httpUrl(r.url) === a.url && h.get(a.header) === a.version &&
       +range[1] === start && +range[2] === start + size - 1 && +range[3] === a.total &&
-      (!h.has('Content-Length') || +h.get('Content-Length') === size), changed)
-    if (inflateSize === undefined) return await collect(r.body, size, abort)
-    let remaining = size
-    const limited = r.body.pipeThrough(new TransformStream({
-      transform(bytes, controller) {
-        remaining -= bytes.length
-        requireZip(remaining >= 0, changed)
-        controller.enqueue(bytes)
-      },
-      flush() { requireZip(!remaining, changed) }
-    }))
-    return await collect(limited.pipeThrough(new DecompressionStream('deflate-raw')), inflateSize, abort)
+      (length === null || (/^\d+$/.test(length) && +length === size)), changed)
+    return await collect(r.body, size, abort, entry)
   } catch (e) {
     if (signal?.aborted) signal.throwIfAborted()
     if (abort.aborted) throw new Error('预览请求超时')
@@ -628,25 +801,41 @@ async function read(a, start, size, signal, inflateSize) {
   } finally { stop.abort() }
 }
 
-function checkExtra(bytes, start, size) {
-  const [word] = fields(bytes)
+function checkExtra(bytes, start, size, raw) {
+  if (!size) return
+  const [word,dword] = fields(bytes)
   const end = start + size
   requireZip(end <= bytes.length)
+  let unicode, nameCRC
   for (let p = start; p < end;) {
     requireZip(p + 4 <= end)
-    requireZip(word(p) !== 1, '暂不支持 ZIP64')
-    p += 4 + word(p+2)
-    requireZip(p <= end)
+    const type = word(p), n = word(p+2)
+    requireZip(type !== 1, '暂不支持 ZIP64')
+    p += 4
+    requireZip(p+n <= end)
+    if (raw && type === 0x7075 && n > 5 && bytes[p] === 1) {
+      nameCRC ??= zipCRC(raw)
+      if (dword(p+1) === nameCRC) {
+        requireZip(n-5 <= 4096)
+        unicode = bytes.subarray(p+5,p+n)
+      }
+    }
+    p += n
   }
+  return unicode
 }
 
+const zipUTF8 = new TextDecoder('utf-8', {fatal:true})
+let zipGB
 function entryPath(raw, utf8) {
   let path
-  try { path = new TextDecoder('utf-8', {fatal:true}).decode(raw) }
+  try { path = zipUTF8.decode(raw) }
   catch {
     requireZip(!utf8, 'ZIP 文件名编码无效')
-    path = new TextDecoder('gb18030').decode(raw)
+    zipGB ??= new TextDecoder('gb18030')
+    path = zipGB.decode(raw)
   }
+  if (/[\\/]$/.test(path)) return null
   const parts = path.split(/[\\/]/).filter(s => s && s !== '..' && s !== '.')
   requireZip(parts.length && parts.length <= 128)
   return parts.map(cleanName)
@@ -655,10 +844,21 @@ function entryPath(raw, utf8) {
 async function inspectZip(url, signal) {
   const a = {url:httpUrl(url), entries:[]}
   requireZip(a.url, '请提供 ZIP 文件直链')
-  const tail = await read(a, null, tailSize, signal)
+  let tail = await read(a, null, tailSize, signal)
+  if (!tail) {
+    // 有些服务只接受明确的起止位置。先用最小 ZIP 的长度获取总大小和版本。
+    await read(a, 0, 22, signal)
+    const size = Math.min(a.total, tailSize)
+    tail = await read(a, a.total-size, size, signal)
+  }
   const [u16,u32] = fields(tail)
   let pos = tail.length - 22
-  while (pos >= 0 && (u32(pos) !== 0x06054b50 || pos+22+u16(pos+20) !== tail.length)) pos--
+  while (pos >= 0) {
+    if (u32(pos) === 0x06054b50 && pos+22+u16(pos+20) === tail.length &&
+        (u32(pos+12)+u32(pos+16) === a.total-tail.length+pos ||
+         u32(pos+12) === 0xffffffff || u32(pos+16) === 0xffffffff)) break
+    pos--
+  }
   requireZip(pos >= 0)
   requireZip(!u16(pos+4) && !u16(pos+6) && u16(pos+8) === u16(pos+10), '不支持分卷 ZIP')
   const count = u16(pos+10), length = u32(pos+12)
@@ -666,11 +866,22 @@ async function inspectZip(url, signal) {
   requireZip(count !== 65535 && length !== 0xffffffff && a.directory !== 0xffffffff &&
     (pos < 20 || u32(pos-20) !== 0x07064b50), '暂不支持 ZIP64')
   requireZip(count <= 5000 && length <= 4*1024*1024, 'ZIP 目录超过 4 MB 或 5000 项')
-  requireZip(a.directory + length === a.total - tail.length + pos)
-  const dir = length <= pos ? tail.subarray(pos-length,pos) : await read(a, a.directory, length, signal)
+  let dir = tail.subarray(Math.max(0,pos-length),pos)
+  if (length > pos) {
+    const prefix = await read(a, a.directory, length-pos, signal)
+    dir = new Uint8Array(length)
+    dir.set(prefix)
+    dir.set(tail.subarray(0,pos), length-pos)
+  }
   const [word,dword] = fields(dir)
-  let p = 0
+  const records = []
+  let p = 0, yielded = performance.now()
   for (let i = 0; i < count; i++) {
+    if (i % 128 === 0 && performance.now() - yielded >= 32) {
+      await new Promise(resolve => setTimeout(resolve, 0))
+      signal?.throwIfAborted()
+      yielded = performance.now()
+    }
     requireZip(p+46 <= dir.length && dword(p) === 0x02014b50)
     const flags = word(p+8), method = word(p+10)
     const crc = dword(p+16), compressed = dword(p+20), size = dword(p+24)
@@ -681,46 +892,50 @@ async function inspectZip(url, signal) {
     requireZip(!(flags & 0x2041), '不支持加密 ZIP')
     requireZip(method === 0 || method === 8, '仅支持存储或 Deflate 压缩')
     requireZip(size !== 0xffffffff && compressed !== 0xffffffff && offset !== 0xffffffff, '暂不支持 ZIP64')
-    requireZip(offset+30+nameSize+compressed <= a.directory && (method || compressed === size))
-    checkExtra(dir,p+46+nameSize,extra)
+    requireZip(method || compressed === size)
     const raw = dir.subarray(p+46,p+46+nameSize)
-    if (raw.at(-1) !== 47 && raw.at(-1) !== 92 && !(dword(p+38) & 0x10)) {
-      const parts = entryPath(raw, flags & 0x800)
-      a.entries.push({name:parts.at(-1), path:parts.join('/'), size, compressed, flags, method, offset, crc, raw})
+    const utf8 = flags & 0x800
+    const unicode = checkExtra(dir,p+46+nameSize,extra,utf8 ? null : raw)
+    const record = {size, compressed, flags, method, offset, crc, raw}
+    records.push(record)
+    const parts = entryPath(unicode || raw, utf8 || unicode)
+    if (parts && !(dword(p+38) & 0x10)) {
+      record.name = parts.at(-1)
+      record.path = parts.join('/')
+      a.entries.push(record)
     }
     p = next
   }
   requireZip(p === dir.length)
+  // 目录不一定按物理偏移排列。每个文件头及数据都不得跨过下一条记录。
+  records.sort((a,b) => a.offset-b.offset)
+  for (let i = 0; i < records.length; i++) {
+    const record = records[i]
+    record.end = records[i+1]?.offset ?? a.directory
+    requireZip(record.offset + 30 + record.raw.length + record.compressed <= record.end)
+  }
   return a
 }
 
-const table = Uint32Array.from({length:256}, (_, c) => {
-  for (let i = 0; i < 8; i++) c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0)
-  return c
-})
-
 async function extractEntry(a, entry, signal) {
+  signal?.throwIfAborted()
   requireZip(a.entries.includes(entry))
   const {size, compressed, flags, method, offset, crc, raw} = entry
-  requireZip(size <= fileLimit && compressed <= fileLimit, '单个文件提取上限为 64 MB')
-  const header = await read(a, offset, 30, signal)
+  requireZip(size <= fileLimit && compressed <= fileLimit, '单个文件提取上限为 64 MiB')
+  const header = await read(a, offset, 30+raw.length, signal)
   const [word,dword] = fields(header)
   requireZip(dword(0) === 0x04034b50 && word(6) === flags && word(8) === method && word(26) === raw.length)
+  requireZip(raw.every((v,i) => header[30+i] === v))
   for (const [field,value] of [[14,crc],[18,compressed],[22,size]]) {
     requireZip(dword(field) === value || ((flags & 8) && !dword(field)))
   }
-  const headerSize = raw.length+word(28)
-  const start = offset+30+headerSize
-  requireZip(start+compressed <= a.directory)
-  const meta = await read(a, offset+30, headerSize, signal)
-  requireZip(raw.every((v,i) => meta[i] === v))
-  checkExtra(meta,raw.length,word(28))
-  requireZip(compressed || (!method && !size))
-  const data = compressed ? await read(a,start,compressed,signal,method ? size : undefined) : new Uint8Array()
-  let c = 0xffffffff
-  for (let i = 0; i < data.length; i++) c = table[(c ^ data[i]) & 255] ^ (c >>> 8)
-  requireZip((~c >>> 0) === crc, '文件校验失败，已停止提取')
-  return new Blob([data], {type:'application/octet-stream'})
+  const extra = word(28)
+  const start = offset+header.length+extra
+  requireZip(start+compressed <= entry.end)
+  if (extra) checkExtra(await read(a,start-extra,extra,signal),0,extra)
+  if (compressed) return read(a,start,compressed,signal,entry)
+  requireZip(!method && !size && !crc)
+  return new Blob([], {type:'application/octet-stream'})
 }
 const BDM = (() => {
   const css = `
@@ -783,10 +998,14 @@ const BDM = (() => {
   }
   `
   const status={queued:'排队中',scheduled:'定时下载',running:'下载中',paused:'已暂停',pausing:'正在暂停',
-    failed:'下载失败',saving:'正在保存',complete:'已提交保存',stopping:'正在清理'}
+    failed:'下载失败',saving:'正在保存',complete:'已提交保存'}
   const $=(el,s)=>el.querySelector(s)
   const set=(el,text)=>{if(el.textContent!==text)el.textContent=text}
   const latest=new WeakMap()
+  const receivedAll=p=>p.checking || (p.total!=null && p.received===p.total && !p.active)
+  function restartNotice(p){
+    return p?.mode==='single'&&!receivedAll(p)?'单路任务继续时从头下载':''
+  }
   function size(n){
     if(n==null)return '未知'
     let i=0
@@ -847,16 +1066,20 @@ const BDM = (() => {
     }
     write('file',j.name)
     write('server',j.site)
-    const detail=p.checking?'正在校验 '+size(p.verified):!single&&!multi?'检查链接':
-      (single?'单路下载':'正在接收数据，'+p.active+' 路请求')+(p.retries?'，重试 '+p.retries+' 次':'')
-    write('state',j.state==='running'?detail:status[j.state])
+    const finished=receivedAll(p)
+    const open=p.open?.filter(Boolean).length ?? p.active
+    const receiving=open===p.active?'正在接收数据，'+open+' 路请求':open+' 路接收，'+(p.active-open)+' 路等待'
+    const detail=p.checking?(paused?'校验已暂停 ':'正在校验 ')+size(p.verified):finished?'下载完成':!single&&!multi?'检查链接':
+      (single?'单路下载':open?receiving:'正在连接')+(p.retries?'，重试 '+p.retries+' 次':'')
+    write('state',j.state==='running'||(paused&&p.checking)?detail:status[j.state])
     write('size',size(p.total))
     write('amount',size(p.received||0))
     write('speed',size(p.speed||0)+'/s')
     write('avg',size(p.average||0)+'/s')
-    write('eta',paused?'已暂停':p.checking?'校验中':p.total&&p.speed?duration((p.total-p.received)/p.speed):'估算中')
-    write('resume',single?'不支持，继续时从头下载':multi?'支持':'检测中')
-    const percent=p.total?Math.min(p.received>=p.total?100:99.9,(p.received||0)/p.total*100).toFixed(1):null
+    const failed=j.state==='failed'
+    write('eta',failed?'已停止':paused?'已暂停':p.checking?'校验中':finished?'已完成':p.total&&p.speed?duration((p.total-p.received)/p.speed):'估算中')
+    write('resume',failed?(j.cached?'可重新保存':'需重新下载'):p.checking?'可继续校验':finished?'无需续传':single?'不支持，继续时从头下载':multi?'支持':'检测中')
+    const percent=finished?'100.0':p.total?Math.min(99.9,(p.received||0)/p.total*100).toFixed(1):null
     write('percent',percent==null?'未知':percent+'%')
     $(root,'.total i').style.width=(percent||0)+'%'
     if(percent!=null)$(root,'.total').setAttribute('aria-valuenow',percent)
@@ -867,6 +1090,7 @@ const BDM = (() => {
   }
   function renderConnections(root,j) {
     const p=j.progress||{},paused=j.state==='paused'
+    const finished=receivedAll(p)
     const n=p.mode==='single'?1:j.limit
     const strip=$(root,'.strip'),map=p.map||[]
     if(strip.children.length!==map.length)strip.replaceChildren(...map.map(()=>document.createElement('i')))
@@ -880,10 +1104,12 @@ const BDM = (() => {
     }))
     for(let i=0;i<n;i++){
       const row=lines.children[i].children
+      const stopped=j.state==='failed'&&!finished
+      const done=finished ? p.counts?.[i]>0||n===1 : !stopped&&!paused&&!p.busy?.[i]&&!p.open?.[i]&&p.counts?.[i]>0
       set(row[1],size(p.counts?.[i]||0))
-      set(row[2],size(paused?0:p.rates?.[i]||0)+'/s')
-      row[3].style.setProperty('--v',Math.round((p.lanes?.[i]||0)*100)+'%')
-      set(row[4],paused?'已暂停':p.checking?'已完成':p.open?.[i]?'接收中':p.busy?.[i]?'等待中':p.counts?.[i]?'已完成':'空闲')
+      set(row[2],size(paused||done?0:p.rates?.[i]||0)+'/s')
+      row[3].style.setProperty('--v',done?'100%':Math.round((p.lanes?.[i]||0)*100)+'%')
+      set(row[4],done?'已完成':stopped?'已停止':paused?'已暂停':p.open?.[i]?'接收中':p.busy?.[i]?'等待中':'空闲')
     }
   }
   function ripple(root){
@@ -898,19 +1124,20 @@ const BDM = (() => {
       wave.animate([{transform:'scale(0)',opacity:.25},{transform:'scale(1)',opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>wave.remove()
     })
   }
-  return {css,status,size,create,render,ripple}
+  return {css,status,size,create,render,ripple,restartNotice}
 })()
 
 function installCapture(chrome) {
 (() => {
   const ask = data => chrome.runtime.sendMessage({...data, to:'host'})
-  let auto = true, box, mini, label, speed, ring, hideTimer, last, hidden, pop, metrics, latest, floating=true, skip=[], types=[], pause, cancel, confirmTimer
+  let auto = false, box, mini, label, speed, ring, hideTimer, last, hidden, pop, metrics, latest, floating=true, skip=[], types=[], pause, cancel, confirmTimer
   const direct = /\.(?:zip|7z|rar|tar|gz|bz2|xz|tgz|zst|iso|img|bin|dmg|pkg|deb|rpm|apk|msi|exe|msix|whl|cab|vhdx?|ova|vmdk|crx|jar|gguf|safetensors)$/i
 
   ask({cmd:'prefs'}).then(config).catch(() => {})
   window.addEventListener('pageshow', e => {
     if (e.persisted && chrome.runtime?.id) {
-      box?.remove()
+      auto=false
+      dismiss()
       ask({cmd:'prefs'}).then(config).catch(() => {})
     }
   })
@@ -919,7 +1146,7 @@ function installCapture(chrome) {
     if (!auto || !chrome.runtime?.id || !e.isTrusted || e.defaultPrevented ||
         e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
     const link = e.composedPath().find(x => x instanceof HTMLAnchorElement || x instanceof HTMLAreaElement)
-    if (!link || !link.getAttribute('href')?.trim() || link.hasAttribute('onclick') ||
+    if (!link || !link.getAttribute('href')?.trim() || link.hasAttribute('onclick') || link.onclick ||
         !/^https?:$/.test(link.protocol) || link.username || link.password ||
         link.hasAttribute('data-bdm-ignore') || link.href.includes('#') || /\.user\.js$/i.test(link.pathname) ||
         (!link.hasAttribute('download') && !direct.test(link.pathname) && !types.some(x=>link.pathname.toLowerCase().endsWith('.'+x)))) return
@@ -1031,14 +1258,20 @@ function installCapture(chrome) {
       mini.hidden=true
       pop.hidden=false
       BDM.render(metrics,latest)
+      close.focus({preventScroll:true})
     }
     hide.onclick=()=>{hidden=last;dismiss()}
-    close.onclick=collapse
+    function closeDetails(){
+      collapse()
+      expand.focus({preventScroll:true})
+    }
+    close.onclick=closeDetails
     manage.onclick=e=>{if(e.isTrusted)ask({cmd:'show'}).catch(()=>{})}
     shadow.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&e.repeat&&e.target.closest('button'))e.preventDefault()
       if(e.key==='Escape'&&!pop.hidden){
-        collapse()
-        expand.focus({preventScroll:true})
+        e.preventDefault()
+        closeDetails()
       }
     })
     for(const type of ['keydown','keyup','keypress','click'])shadow.addEventListener(type,e=>e.stopPropagation())
@@ -1046,8 +1279,13 @@ function installCapture(chrome) {
 
   chrome.runtime.onMessage.addListener(m=>{
     if(m.kind==='config')config(m.prefs)
-    if(m.kind!=='pill'||!floating||!document.documentElement||hidden===m.id)return
+    if(m.kind!=='pill'||!floating||!document.documentElement)return
     if(m.state==='removed'&&m.id!==last)return
+    // 当前任务结束后，调度器可能重新选中此前被隐藏的任务。
+    if(hidden===m.id){
+      if(box?.isConnected)dismiss()
+      return
+    }
     clearTimeout(hideTimer)
     if(m.state==='removed')return dismiss()
     if(!box)mount()
@@ -1057,14 +1295,15 @@ function installCapture(chrome) {
     const caption=m.state==='paused'?'继续':'暂停'
     if(pause.textContent!==caption)pause.textContent=caption
     pause.disabled=m.state==='pausing'
-    pause.title=latest?.progress?.mode==='single'?'单路任务继续时从头下载':''
+    pause.title=BDM.restartNotice(latest?.progress)
     const done=['failed','complete'].includes(m.state)
     if(!pop.hidden) {
       if(latest&&['running','paused','pausing','queued'].includes(m.state))BDM.render(metrics,latest)
       else collapse()
     }
     const running=m.state==='running'&&!latest?.progress?.checking
-    label.textContent=running?(m.percent==null?'下载中':m.percent+'%'):m.state==='running'?'校验中':BDM.status[m.state]
+    label.textContent=running?(m.percent==null?'下载中':m.percent+'%'):m.state==='running'?'校验中':
+      m.state==='paused'&&latest?.progress?.checking?'校验已暂停':BDM.status[m.state]
     speed.textContent=running?(m.speed?BDM.size(m.speed)+'/s':'正在连接'):''
     ring.style.setProperty('--p',(m.state==='complete'?100:(m.percent??0))+'%')
     if(!box.isConnected)document.documentElement.append(box)
@@ -1083,22 +1322,28 @@ const invalid = () => fatal('服务器返回的分段与请求不符，已停止
 let job, file, writer, group, output, source, validator, total = null, received = 0
 let cursor = 0, queued = [], limit, retries = 0, active = 0, running = false
 let mode = 'probe', nextSize, cooldown = 0, lastIncrease = 0
-let previous, previousBytes, speed = 0
+let siteBusyAt = 0, traffic = false, reschedule = false
+let slotChange
+let previous, speed = 0
 let elapsedMs = 0
 let assembled = false, checking = false, verified = 0, hash
 let bytesPerMs = 0, budget = 0, updated = 0, throttleTimer
 const waiting = []
-let counters, samples, rates
+let counters, rates
+const samples = []
 const coverage = new Float64Array(bins)
 const routes = new Map()
 
 self.onmessage = ({ data }) => {
-  if (data.type === 'pause') group?.abort()
+  if (data.type === 'pause') {
+    reschedule = false
+    group?.abort()
+  }
+  if (data.type === 'siteBusy') siteBusyAt = performance.now()
   if (data.type === 'speed') setSpeed(data.speedLimit)
   if (data.type === 'start' && !running) {
     job = data
     counters ??= new Float64Array(job.limit)
-    samples ??= new Float64Array(job.limit)
     rates ??= new Float64Array(job.limit)
     job.maxRetries = Number.isInteger(data.maxRetries) ? Math.min(8, Math.max(0, data.maxRetries)) : 3
     run()
@@ -1106,11 +1351,35 @@ self.onmessage = ({ data }) => {
 }
 
 // 同一个任务的所有请求共用一份额度。网络停顿后最多攒下 250 毫秒的额度。
-function setSpeed(kib) {
-  bytesPerMs = Number.isFinite(kib) && kib > 0 ? kib * 1024 / 1000 : 0
-  budget = 0
-  updated = performance.now()
+function setSpeed(kib, initial = false) {
+  const next = Number.isFinite(kib) && kib > 0 ? kib * 1024 / 1000 : 0
+  if (!initial && next === bytesPerMs) return
+  const now = performance.now()
+  const slower = next && (!bytesPerMs || next < bytesPerMs)
+  budget = initial || !next ? 0 : budget + (now-updated)*bytesPerMs
+  updated = now
+  bytesPerMs = next
+  if (!initial && slower && mode === 'multi' && !group.signal.aborted && routes.size) {
+    let outstanding = 0
+    for (const p of routes.values()) outstanding += p.end-p.at
+    // 仅在大幅降速时重新分配尚未写入的区间，小幅调速保留原连接。
+    if (outstanding > 2 * readAhead() * laneLimit()) {
+      reschedule = true
+      group.abort()
+      return
+    }
+  }
   distribute()
+  wakeLanes()
+}
+
+// 限速时按每路约 48 KB/s 分配请求，避免脚本管理器一次预读数十个大分段。
+function laneLimit() {
+  return bytesPerMs ? Math.min(limit, Math.ceil(bytesPerMs * 1000 / (48 * 1024))) : limit
+}
+
+function readAhead() {
+  return bytesPerMs ? Math.max(32768, Math.floor(bytesPerMs * 5000 / laneLimit())) : Infinity
 }
 
 function distribute(scheduled = false) {
@@ -1143,34 +1412,54 @@ function allowance(want) {
   })
 }
 
+function startMeter() {
+  previous = performance.now()
+  speed = 0
+  rates.fill(0)
+  samples.length = 0
+  samples.push({at:previous,received,counts:Array.from(counters)})
+}
+
+function stopMeter() {
+  const now = performance.now()
+  if (!assembled) elapsedMs += now - previous
+  previous = now
+  speed = 0
+  rates.fill(0)
+}
+
 function report() {
   const now = performance.now()
   const elapsed = now - previous
-  if (elapsed >= 200) {
-    const current = Math.max(0, received - previousBytes) * 1000 / elapsed
+  const counts = Array.from(counters)
+  if (!assembled && elapsed >= 200) {
+    // 复用各路统计快照，避免把几秒一次的数据包当成一次刷新的瞬时速度。
+    while (samples.length>1 && samples[1].at <= now-6000) samples.shift()
+    const first = samples[0]
+    const scale = 1000 / (now-first.at)
     elapsedMs += elapsed
     for (let i = 0; i < job.limit; i++) {
-      const rate = (counters[i] - samples[i]) * 1000 / elapsed
-      rates[i] = rates[i] ? rates[i] * 0.46 + rate * 0.54 : rate
-      samples[i] = counters[i]
+      rates[i] = (counts[i] - first.counts[i]) * scale
     }
-    speed = speed ? speed * 0.62 + current * 0.38 : current
+    speed = (received-first.received) * scale
+    samples.push({at:now,received,counts})
     previous = now
-    previousBytes = received
   }
   postMessage({type:'progress', received, total, speed, mode, retries, active, checking, verified,
+    traffic:traffic || waiting.length>0,
     average:elapsedMs ? received * 1000 / elapsedMs : 0,
-    counts:Array.from(counters.subarray(0,job.limit)),
+    counts,
     busy:Array.from({length:job.limit},(_,i)=>routes.has(i)),
     open:Array.from({length:job.limit},(_,i)=>!!routes.get(i)?.open),
     rates:Array.from(rates.subarray(0, mode === 'multi' ? job.limit : 1)),
-    limit: mode === 'multi' ? limit : 1,
+    limit: mode === 'multi' ? laneLimit() : 1,
     map: total ? Array.from(coverage, x => Math.min(100, Math.round(x * bins * 100 / total))) : [],
     lanes: Array.from({length:mode === 'multi' ? job.limit : 1}, (_,i) => {
-      const p = routes.get(i)
+      const p = routes.get(i) || (group.signal.aborted && queued.find(part=>part.id===i))
       return p?.end ? (p.at - p.start) / (p.end - p.start) : 0
     })
   })
+  traffic = false
 }
 
 function deposit(bytes, at) {
@@ -1211,12 +1500,14 @@ function checkStatus(r) {
   if (r.status === 412 || r.status === 416) throw changed()
   if ([408,425,429,500,502,503,504].includes(r.status)) {
     const after = r.headers.get('Retry-After')
-    let ms = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()
+    const ms = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()
     if (ms > 120000) throw fatal('服务器要求稍后再试')
     if (r.status === 429 || r.status === 503) {
-      limit = Math.max(1, Math.ceil(limit / 2))
-      lastIncrease = performance.now()
-      cooldown = Math.max(cooldown, Date.now() + (ms > 0 ? ms : 800))
+      // 同一批已经发出的请求可能一起被限流。等待期内只延长截止时间。
+      const now = performance.now()
+      if (now >= cooldown) limit = Math.max(1, Math.ceil(laneLimit() / 2))
+      cooldown = Math.max(cooldown, now + (ms > 0 ? ms : 800))
+      lastIncrease = cooldown
     }
     throw new Error('服务器暂不可用 ' + r.status)
   }
@@ -1257,27 +1548,51 @@ function checkRange(r, from, end, size) {
   return +m[3]
 }
 
-// The inactivity deadline follows the last byte, not the age of a healthy stream.
-async function request(headers, consume) {
-  while (active >= limit || cooldown > Date.now()) {
-    await delay(Math.max(75, cooldown - Date.now()), group.signal)
-  }
+function waitForSlot() {
   group.signal.throwIfAborted()
+  slotChange ??= Promise.withResolvers()
+  return slotChange.promise
+}
+
+function wakeLanes() {
+  slotChange?.resolve()
+  slotChange = null
+}
+
+// 只在网络无响应时计时，等待本地限速额度不算超时。
+async function request(headers, consume, part) {
+  for (;;) {
+    group.signal.throwIfAborted()
+    const wait = cooldown - performance.now()
+    if (wait > 0) await delay(wait, group.signal)
+    else if (active >= laneLimit()) await waitForSlot()
+    else break
+  }
   const local = new AbortController()
   const signal = AbortSignal.any([group.signal, local.signal])
-  let last = performance.now(), timer, throttled = false
+  let last = performance.now(), timer, throttled = false, pending = true
   function check() {
-    const left = throttled ? timeout : timeout - (performance.now() - last)
+    // 排队的请求还没拿到响应头。开始接收后只根据自身数据判断是否超时。
+    const since = pending ? Math.max(last,siteBusyAt) : last
+    const left = throttled ? timeout : timeout - (performance.now() - since)
     if (left <= 0) local.abort()
     else timer = setTimeout(check, left)
   }
   check()
   active++
   try {
+    if (part) headers = rangeHeaders(part)
     const r = await fetch(mode === 'multi' ? source : job.url, {
-      signal, headers, cache:'no-store', credentials:'include', referrerPolicy:'no-referrer'
+      signal, headers, cache:'no-store', credentials:'include', referrerPolicy:'no-referrer',
+      onProgress() {
+        pending = false
+        if (part) part.open = true
+        traffic = true
+        last = performance.now()
+      }
     })
     signal.throwIfAborted()
+    pending = false
     last = performance.now()
     return await consume(r, (waiting = false) => {
       throttled = waiting
@@ -1287,45 +1602,61 @@ async function request(headers, consume) {
     if (local.signal.aborted) throw new Error('等待数据超时')
     throw e
   } finally {
+    if (part) part.open = false
     active--
+    wakeLanes()
     clearTimeout(timer)
     local.abort()
   }
 }
 
-// Keep file offsets exclusive at the upper bound. Never commit a byte beyond it.
+// 分段取左闭右开区间。收到正常结束信号后才写入最后一个字节，
+// 这样尾端断流只需从原偏移继续，随机写入和顺序拼接都不会重复计数。
 async function copy(r, p, tick) {
   const reader = r.body?.getReader()
+  if (!reader && p.end === 0) return
   if (!reader) throw invalid()
   p.open=true
   const buf = new Uint8Array(256 * 1024)
-  let used = 0
+  let used = 0, lastByte, flushedAt = performance.now()
   function flush() {
-    deposit(buf.subarray(0, used), p.at)
-    if (p.id != null) counters[p.id] += used
-    p.at += used
+    if (!used) return
+    const count = used
     used = 0
+    deposit(buf.subarray(0, count), p.at)
+    counters[p.id] += count
+    p.at += count
+    flushedAt = performance.now()
   }
   function append(value) {
+    if (p.at + used + value.length === p.end) {
+      lastByte = value[value.length - 1]
+      value = value.subarray(0, -1)
+    }
     if (value.length >= buf.length) {
       flush()
       deposit(value, p.at)
-      if (p.id != null) counters[p.id] += value.length
+      counters[p.id] += value.length
       p.at += value.length
     } else {
       if (used + value.length > buf.length) flush()
       buf.set(value, used)
       used += value.length
       const threshold = bytesPerMs ? Math.min(65536, bytesPerMs * 180 / Math.max(1, active)) : 65536
-      if (used >= threshold) flush()
+      if (used >= threshold || performance.now()-flushedAt >= 300) flush()
     }
   }
   try {
     for (;;) {
       const {done, value} = await reader.read()
       group.signal.throwIfAborted()
-      if (done) break
-      if (p.end !== null && p.at + used + value.length > p.end) throw invalid()
+      if (done) {
+        if (lastByte !== undefined) buf[used++] = lastByte
+        break
+      }
+      if (!value.length) continue
+      traffic = true
+      if (lastByte !== undefined || (p.end !== null && p.at + used + value.length > p.end)) throw invalid()
       if (!bytesPerMs) append(value)
       else {
         // 每个流只保留当前读取块，分配完额度后才读取下一块。
@@ -1340,9 +1671,9 @@ async function copy(r, p, tick) {
       tick()
     }
   } finally {
-    flush()
     p.open=false
     reader.releaseLock()
+    flush()
   }
   if (p.end !== null && p.at !== p.end) throw new Error('网络连接提前中断')
 }
@@ -1376,11 +1707,10 @@ async function checkSpace() {
 async function begin() {
   const probe = mode !== 'single' && job.limit !== 1
   mode = probe ? 'probe' : 'single'
-  received = previousBytes = speed = 0
+  received = 0
   elapsedMs = 0
   counters.fill(0)
-  samples.fill(0)
-  rates.fill(0)
+  startMeter()
   coverage.fill(0)
   writer.truncate(0)
   total = null
@@ -1413,6 +1743,7 @@ async function begin() {
     routes.set(0, p)
     report()
     try { await copy(r, p, tick) } finally { routes.clear() }
+    if (total === null) coverage.fill(received / bins)
     total = received
     return false
   })
@@ -1425,18 +1756,28 @@ async function begin() {
 function take() {
   if (queued.length) return queued.shift()
   if (cursor >= total) return
+  const lanes = laneLimit()
   const start = cursor
-  const share = Math.ceil((total - start) / Math.max(1, limit - routes.size))
-  const size = Math.min(nextSize, Math.max(256 * 1024, share))
+  const share = Math.ceil((total - start) / Math.max(1, lanes - routes.size))
+  const size = Math.min(readAhead(), nextSize, Math.max(256 * 1024, share))
   cursor = Math.min(total, start + size)
   return {start, at:start, end:cursor}
 }
 
+function rangeHeaders(p) {
+  const end = p.at + readAhead()
+  if (end < p.end) {
+    queued.unshift({start:end,at:end,end:p.end})
+    p.end = end
+  }
+  return {Range:'bytes=' + p.at + '-' + (p.end - 1), 'If-Range':validator[1]}
+}
+
 async function lane(id) {
   while (!group.signal.aborted) {
-    if (id >= limit) {
+    if (id >= laneLimit()) {
       if (cursor === total && !queued.length) return
-      await delay(600, group.signal)
+      await waitForSlot()
       continue
     }
     const p = take()
@@ -1445,32 +1786,26 @@ async function lane(id) {
     routes.set(id, p)
     try {
       await retry(async () => {
-        if (p.at === p.end) {
-          // All bytes arrived but framing failed. Recheck the final byte.
-          p.at--
-          received--
-          coverage[Math.min(bins - 1, Math.floor(p.at / total * bins))]--
-        }
         const from = p.at
         const then = performance.now()
-        await request({Range:'bytes=' + from + '-' + (p.end - 1), 'If-Range':validator[1]},
-          async (r, tick) => {
-            checkStatus(r)
-            if (r.url !== source) throw changed()
-            checkRange(r, from, p.end, total)
-            if (r.headers.get(validator[0]) !== validator[1]) throw changed()
-            await copy(r, p, tick)
-          })
+        await request(null, async (r, tick) => {
+          checkStatus(r)
+          if (r.url !== source) throw changed()
+          checkRange(r, from, p.end, total)
+          if (r.headers.get(validator[0]) !== validator[1]) throw changed()
+          await copy(r, p, tick)
+        }, p)
         const now = performance.now()
         const target = (p.end - from) * 900 / Math.max(1, now - then)
         nextSize = Math.round(Math.min(8 * MiB, Math.max(MiB / 4, nextSize * 0.75 + target * 0.25)))
         if (limit < job.limit && now - lastIncrease > 4000) {
           lastIncrease = now
           limit++
+          wakeLanes()
         }
       })
     } catch (err) {
-      queued.push(p)
+      if (p.at < p.end) queued.push(p)
       throw err
     } finally {
       routes.delete(id)
@@ -1505,45 +1840,61 @@ async function verify() {
   if (actual !== job.sha256.toLowerCase()) throw fatal('SHA-256 校验不匹配，已停止保存')
 }
 
-async function run() {
-  running = true
+function startGroup() {
   group = new AbortController()
   group.signal.addEventListener('abort', distribute, {once:true})
-  setSpeed(job.speedLimit)
-  limit = job.limit
-  previous = performance.now()
-  previousBytes = received
-  samples.set(counters)
-  rates.fill(0)
-  speed = 0
+  group.signal.addEventListener('abort', wakeLanes, {once:true})
+}
+
+async function run() {
+  running = true
+  startGroup()
+  setSpeed(job.speedLimit,true)
+  limit ??= job.limit
+  startMeter()
   const timer = setInterval(report, 300)
   let lanes = []
   try {
     if (job.sha256 && !/^[0-9a-f]{64}$/i.test(job.sha256)) throw fatal('SHA-256 应为 64 位十六进制值')
-    if (!writer) {
+    if (!assembled && !writer) {
       const root = await navigator.storage.getDirectory()
       file = await root.getFileHandle(job.path, {create:true})
       writer = await file.createSyncAccessHandle()
     }
     if (!assembled && mode !== 'multi') await retry(begin)
     if (!assembled && mode === 'multi') {
-      lanes = Array.from({length:job.limit}, (_, i) => lane(i))
-      await Promise.all(lanes)
+      for (;;) {
+        lanes = Array.from({length:job.limit}, (_, i) => lane(i))
+        try { await Promise.all(lanes) }
+        catch (err) { if (!reschedule) throw err }
+        if (!reschedule) break
+        await Promise.allSettled(lanes)
+        if (!reschedule) break
+        reschedule = false
+        startGroup()
+      }
     }
     group.signal.throwIfAborted()
-    if (received !== total || writer.getSize() !== total || queued.length) throw invalid()
-    writer.flush()
-    assembled = true
-    if (job.sha256) await verify()
+    if (!assembled) {
+      if (received !== total || writer.getSize() !== total || queued.length) throw invalid()
+      stopMeter()
+      writer.flush()
+      assembled = true
+    }
+    if (job.sha256 && writer) await verify()
     release()
+    const result = await file.getFile()
+    group.signal.throwIfAborted()
     report()
-    postMessage({type:'ready', file:await file.getFile(), name:output})
+    postMessage({type:'ready', file:result, name:output})
   } catch (err) {
     const paused = group.signal.aborted
     group.abort()
     await Promise.allSettled(lanes)
+    if (!paused) checking = false
+    stopMeter()
+    report()
     if (paused) {
-      report()
       postMessage({type:'paused'})
     } else {
       try { release() } catch {}
@@ -1564,71 +1915,94 @@ const jobs = new Map()
 const host = data => rt.sendMessage({...data, to:'host'})
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const active = j => ['running','pausing'].includes(j.state)
-const busy = j => active(j) || ['queued','scheduled','saving','paused','stopping'].includes(j.state)
+const busy = j => active(j) || ['queued','scheduled','saving','paused'].includes(j.state)
 const list = () => Array.from(jobs.values())
-const idle = () => !list().some(j => j.state !== 'complete')
-let idleTimer, alarm, simultaneous=2, perSite=2, globalLimit=0
+const idle = () => cleaning === 0 && !list().some(j => j.state !== 'complete')
+let idleTimer, alarm, cleaning=0, simultaneous=2, perSite=2, globalLimit=0
+
+function scheduleIdle() {
+  clearTimeout(idleTimer)
+  if (idle()) idleTimer = setTimeout(() => host({cmd:'idle'}).catch(()=>{}), jobs.size ? 120000 : 1000)
+}
 
 function view(j) {
   const {id, name, state, progress, history, error, downloadId, limit} = j
   return {id, name, state, progress, history, error, downloadId, limit,
-    averages:j.averages, cached:!!j.blob, site:new URL(j.url).hostname,
+    cached:!!j.blob, site:j.host,
     startAt:j.startAt, speedLimit:j.speedLimit, checked:!!j.sha256, category:category(name)}
 }
 
-function notify(j, removed = false) {
-  if (!removed && !jobs.has(j.id)) return
-  const items = list()
-  const running = items.filter(busy)
-  const errors = items.some(t => t.state === 'failed')
-  const badge = running.length ? String(running.length) : errors ? '!' : ''
-  const current = running.filter(t => t.tab === j.tab).at(-1)
-  const t = current || j
-  const {received, total, speed} = t.progress
-  host({cmd:'notify', badge, tab:j.tab,
-    pill:{id:t.id, state:removed && !current ? 'removed' : t.state,
-      speed, percent:total ? Math.floor(received * 100 / total) : null,
-      stats:t.tab == null ? null : view(t)}
-  }).catch(() => {})
-  if (!removed || !jobs.has(j.id)) {
-    rt.sendMessage({to:'panel', id:j.id, item:removed ? null : view(j)}).catch(() => {})
-  }
-  clearTimeout(idleTimer)
-  if (idle()) idleTimer = setTimeout(() => host({cmd:'idle'}), jobs.size ? 120000 : 1000)
+// 一次批量操作只刷新一次面板，每个来源页只显示一个任务。
+const changes = new Set(), tabs = new Map()
+let lastBadge, first
+function notify(j) {
+  if (!changes.size) queueMicrotask(flush)
+  changes.add(j.id)
+  if (j.tab != null) tabs.set(j.tab,j)
 }
 
-function add(m) {
-  const existing = list().find(j => j.url === m.url && busy(j))
-  if (existing) {
-    if (m.sha256 && m.sha256.toLowerCase()!==existing.sha256?.toLowerCase()) {
-      return {error:'已有同一链接的任务，请先移除旧任务再指定校验值'}
-    }
-    if (m.tab != null && m.tab !== existing.tab) {
-      const old = existing.tab
-      existing.tab = m.tab
-      if (old != null) notify({...existing, tab:old}, true)
-    }
-    notify(existing)
-    return {ok:true, id:existing.id}
+function flush() {
+  const items = list(), running = items.filter(busy)
+  const badge = running.length ? String(running.length) : items.some(t => t.state === 'failed') ? '!' : ''
+  if (!tabs.size && badge !== lastBadge) host({cmd:'notify',badge}).catch(() => {})
+  lastBadge = badge
+  for (const [tab,last] of tabs) {
+    const t = running.findLast(j=>j.tab===tab && active(j)) || running.findLast(j=>j.tab===tab) || last
+    const {received, total, speed} = t.progress
+    const removed = jobs.get(t.id)?.tab !== tab
+    host({cmd:'notify', badge, tab, pill:{
+      id:t.id, state:removed ? 'removed' : t.state, speed,
+      percent:total ? Math.floor(received * 100 / total) : null,
+      stats:removed ? null : view(t)
+    }}).catch(() => {})
   }
-  if (jobs.size >= 150) {
-    const old = list().find(j => j.state === 'complete')
-    if (old) remove(old)
-    else return {error:'任务已满，请先清理任务'}
+  const updates = Array.from(changes,id=>({id,item:jobs.has(id) ? view(jobs.get(id)) : null}))
+  tabs.clear()
+  changes.clear()
+  rt.sendMessage({to:'panel',updates,first}).catch(() => {})
+  first = undefined
+  scheduleIdle()
+}
+
+function add(m, urls) {
+  const items = list()
+  const existing = new Map(items.filter(busy).map(j=>[j.url,j]))
+  const completed = items.filter(j=>j.state==='complete')
+  const unique = [...new Set(urls)]
+  const count = unique.filter(url=>!existing.has(url)).length
+  const excess = jobs.size + count - 150
+  if (excess > completed.length) return {error:'任务已满，请先清理任务'}
+  if (m.sha256 && unique.some(url=>existing.has(url) && m.sha256.toLowerCase()!==existing.get(url).sha256?.toLowerCase())) {
+    return {error:'已有同一链接的任务，请先移除旧任务再指定校验值'}
   }
-  const id = crypto.randomUUID()
+  for (let i=0; i<excess; i++) remove(completed[i])
   simultaneous = m.simultaneous
   globalLimit = m.globalLimit || 0
   perSite = m.perSite
-  const {speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt}=m
-  const j = {id, url:m.url, suggested:m.suggested, name:overrideName||filename(m.url, '', m.suggested),
-    speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt,host:new URL(m.url).hostname,
-    limit:m.limit, tab:m.tab, path:'rf-' + id + '.part',
-    state:startAt>Date.now()?'scheduled':m.paused?'paused':'queued', history:[], averages:[], progress:{}}
-  jobs.set(id, j)
-  notify(j)
+  let id
+  for (const url of unique) {
+    const j = existing.get(url) || create(m,url)
+    if (m.tab != null && m.tab !== j.tab) {
+      if (j.tab != null) notify({...j})
+      j.tab = m.tab
+    }
+    id = j.id
+    notify(j)
+  }
   pump()
-  return {ok:true, id}
+  return {ok:true, id, count}
+}
+
+function create(m,url) {
+  const id = crypto.randomUUID()
+  const {hostname:host,origin} = new URL(url)
+  const {speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt}=m
+  const j = {id, url, suggested:m.suggested, name:overrideName||filename(url, '', m.suggested),
+    speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt,host,origin,
+    limit:m.limit, tab:m.tab, path:'rf-' + id + '.part',
+    state:startAt>Date.now()?'scheduled':m.paused?'paused':'queued', history:[], progress:{}}
+  jobs.set(id, j)
+  return j
 }
 
 function distributeRates() {
@@ -1651,55 +2025,87 @@ function pump() {
     else next=Math.min(next,j.startAt)
   }
   if(next!==Infinity) alarm=setTimeout(pump,Math.min(2147483640,Math.max(1,next-Date.now())))
-  let slots = simultaneous - list().filter(active).length
+  const sites = new Map()
+  const starting = []
+  const running = list().filter(active)
+  for (const j of running) sites.set(j.host,(sites.get(j.host)||0)+1)
+  let slots = simultaneous - running.length
   for (const j of jobs.values()) {
-    if (slots<=0) break
-    if (j.state !== 'queued' || list().filter(x=>x.host===j.host && active(x)).length>=perSite) continue
+    if (j.state !== 'queued') continue
+    if (j.blob) { save(j); continue }
+    if (slots<=0) continue
+    const used = sites.get(j.host)||0
+    if (used>=perSite) continue
+    sites.set(j.host,used+1)
     slots--
     j.state = 'running'
     notify(j)
-    if (!j.worker) {
-      const w = j.worker = new Worker('transfer.js', {type:'module'})
-      w.onmessage = ({data:m}) => {
-        if (j.worker !== w || !active(j)) return
-        switch (m.type) {
-          case 'name': j.name = m.name; break
-          case 'progress':
-            j.progress = m
-            j.history.push(m.speed)
-            j.averages.push(m.average)
-            if (j.averages.length > 90) j.averages.shift()
-            if (j.history.length > 90) j.history.shift()
-            notify(j)
-            break
-          case 'paused':
-            j.state = 'paused'
-            j.progress.speed = 0
-            notify(j)
-            pump()
-            break
-          case 'ready':
-            stopWorker(j)
-            j.name = m.name
-            j.blob = URL.createObjectURL(m.file.slice(0, m.file.size, 'application/octet-stream'))
-            save(j)
-            pump()
-            break
-          case 'failed': fail(j, m.error); break
-        }
-      }
-      w.onerror = () => { if (j.worker === w) fail(j, '下载进程异常结束') }
-    }
-    j.applied=j.speedLimit
-    j.worker.postMessage({type:'start', url:j.url, path:j.path, limit:j.limit, suggested:j.suggested,
-      speedLimit:j.applied,sha256:j.sha256,maxRetries:j.maxRetries,overrideName:j.overrideName})
+    starting.push(j)
   }
   distributeRates()
+  for (const j of starting) {
+    try { start(j) }
+    catch { fail(j, '无法启动下载进程，请重试') }
+  }
+}
+
+// 同站 HTTP/1.1 通常只有六个连接，其他请求可能仍在浏览器里排队。
+function siteTraffic(j) {
+  const now = Date.now()
+  if (now - (j.lastTraffic || 0) < 3000) return
+  const peers = list().filter(t=>t.origin===j.origin && t.state==='running')
+  const open = peers.reduce((n,t)=>n+(t.progress.open?.filter(Boolean).length || 0),0)
+  if (open < 6) return
+  for (const t of peers) {
+    t.lastTraffic = now
+    t.worker.postMessage({type:'siteBusy'})
+  }
+}
+
+function start(j) {
+  if (!j.worker) {
+    const w = j.worker = new Worker('transfer.js', {type:'module'})
+    w.onmessage = ({data:m}) => {
+      if (j.worker !== w || !active(j)) return
+      switch (m.type) {
+        case 'name': j.name = m.name; break
+        case 'progress':
+          j.progress = m
+          if (m.traffic && m.active) siteTraffic(j)
+          if (!m.checking) j.history.push(m.speed)
+          if (j.history.length > 30) j.history.shift()
+          notify(j)
+          break
+        case 'paused': paused(j); break
+        case 'ready':
+          stopWorker(j)
+          j.name = m.name
+          try { j.blob = URL.createObjectURL(m.file.slice(0, m.file.size, 'application/octet-stream')) }
+          catch { return fail(j, '无法读取临时文件，请重新下载') }
+          if (j.state === 'pausing') return paused(j)
+          save(j)
+          pump()
+          break
+        case 'failed': fail(j, m.error); break
+      }
+    }
+    w.onerror = () => { if (j.worker === w) fail(j, '下载进程异常结束') }
+  }
+  j.worker.postMessage({type:'start', url:j.url, path:j.path, limit:j.limit, suggested:j.suggested,
+    speedLimit:j.applied,sha256:j.sha256,maxRetries:j.maxRetries,overrideName:j.overrideName})
 }
 
 function stopWorker(j) {
   j.worker?.terminate()
   j.worker = null
+}
+
+function paused(j) {
+  j.state = j.resumeAfterPause ? 'queued' : 'paused'
+  j.resumeAfterPause = false
+  j.progress.speed = 0
+  notify(j)
+  pump()
 }
 
 async function discard(j) {
@@ -1708,25 +2114,30 @@ async function discard(j) {
   if (j.blob) URL.revokeObjectURL(j.blob)
   j.blob = null
   const path = j.path
-  for (let i = 0; i < 6; i++) {
-    try {
-      await (await navigator.storage.getDirectory()).removeEntry(path)
-      return
-    } catch (err) {
-      if (err.name === 'NotFoundError') return
-      await wait(80 * 2 ** i)
+  cleaning++
+  try {
+    for (let i = 0; i <= 7; i++) {
+      if (i) await wait(80 * 2 ** (i-1))
+      try {
+        await (await navigator.storage.getDirectory()).removeEntry(path)
+        return
+      } catch (err) {
+        if (err.name === 'NotFoundError') return
+      }
     }
+  } finally {
+    cleaning--
+    scheduleIdle()
   }
 }
 
-async function fail(j, error) {
-  j.state = 'stopping'
-  await discard(j)
-  if (!jobs.has(j.id)) return
+function fail(j, error) {
+  discard(j)
   j.state = 'failed'
+  j.progress.speed = 0
   j.error = error
   notify(j)
-  pump()
+  queueMicrotask(pump)
 }
 
 function saveFailed(j) {
@@ -1783,9 +2194,19 @@ async function saved(id, state, error) {
 
 function remove(j) {
   jobs.delete(j.id)
-  notify(j, true)
-  discard(j)
-  pump()
+  notify(j)
+  if (j.state !== 'complete') discard(j)
+}
+
+function toggle(j, pause) {
+  if (j.state === 'pausing') j.resumeAfterPause = !pause
+  else if (pause && j.state === 'running') {
+    j.state = 'pausing'
+    j.worker.postMessage({type:'pause'})
+  } else if (pause && j.state === 'queued') j.state = 'paused'
+  else if (!pause && j.state === 'paused') j.state = 'queued'
+  else return
+  notify(j)
 }
 
 function control(m) {
@@ -1793,15 +2214,7 @@ function control(m) {
   if (m.tab!=null && j?.tab!==m.tab) return {error:'任务已结束'}
   if(m.action==='urls') return {urls:list().filter(x=>!m.ids||m.ids.includes(x.id)).map(x=>x.url)}
   if(m.action==='allPause'||m.action==='allResume'){
-    for(const x of jobs.values()){
-      if(m.action==='allPause'){
-        if(x.state==='running'){x.state='pausing';x.worker.postMessage({type:'pause'})}
-        else if(x.state==='queued') x.state='paused'
-        else continue
-      }else if(x.state==='paused') x.state='queued'
-      else continue
-      notify(x)
-    }
+    for(const x of jobs.values()) toggle(x,m.action==='allPause')
     pump()
     return {}
   }
@@ -1818,24 +2231,22 @@ function control(m) {
     jobs.clear()
     jobs.set(j.id,j)
     for(const t of rest) jobs.set(t.id,t)
+    first = j.id
   }
   if(m.action==='now'&&j.state==='scheduled') j.state='queued'
-  if (m.action === 'native' && j.state === 'failed') return {native:j.url}
-  if (m.action === 'remove' && !['saving','stopping'].includes(j.state)) {
+  if (j.state === 'failed' && (m.action === 'retry' || m.action === 'native') &&
+      list().some(x=>x.url===j.url && busy(x))) return {error:'同一链接已有未结束的任务'}
+  if (m.action === 'native' && j.state === 'failed' && !j.sha256) return {native:j.url}
+  if (m.action === 'remove' && j.state !== 'saving') {
     remove(j)
+    pump()
     return {}
   }
-  if (m.action === 'pause') {
-    if (j.state === 'running') {
-      j.state = 'pausing'
-      j.worker.postMessage({type:'pause'})
-    } else if (j.state === 'queued') j.state = 'paused'
-  }
-  if (m.action === 'resume' && j.state === 'paused') j.state = 'queued'
+  if (m.action === 'pause' || m.action === 'resume') toggle(j,m.action==='pause')
   if (m.action === 'retry' && j.state === 'failed') {
     if (j.blob) { save(j); return {} }
     Object.assign(j, {state:'queued', path:'rf-' + crypto.randomUUID() + '.part',
-      history:[], averages:[], progress:{}, error:'', downloadId:null})
+      history:[], progress:{}, error:'', downloadId:null})
   }
   notify(j)
   pump()
@@ -1846,7 +2257,8 @@ rt.onMessage.addListener((m, sender, reply) => {
   if (m?.to !== 'engine' || sender.id !== rt.id || sender.tab) return
   try {
     switch (m.cmd) {
-      case 'add': reply(add(m)); break
+      case 'add': reply(add(m,[m.url])); break
+      case 'batch': reply(add(m,m.urls)); break
       case 'control': reply(control(m)); break
       case 'config':
         simultaneous=m.prefs.simultaneous
@@ -1912,7 +2324,13 @@ $('#close').onclick=()=>{
   if(popup)window.close()
   else chrome.tabs.getCurrent().then(t=>chrome.tabs.remove(t.id))
 }
-$('#expand').onclick=()=>chrome.tabs.create({url:rt.getURL('panel.html')})
+const draftFields=['urls','filename','rate','hash','subdir','when','date','category','search','state']
+$('#expand').onclick=()=>{
+  const fields=Object.fromEntries(draftFields.map(id=>[id,$('#'+id).value]))
+  const expanded=Array.from(rows).filter(([,row])=>row.expanded).map(([id])=>id)
+  const draft={view,fields,expanded,options:$('#options').open,top:$('#taskList').scrollTop}
+  call('expand',{draft})
+}
 $('#library').onclick=()=>call('downloads')
 $('form').addEventListener('invalid',e=>{
   if(e.target.id==='urls')$('#options').open=false
@@ -1956,16 +2374,7 @@ function rowFor(id) {
   $('button',confirm).onclick=()=>confirm.hidden=true
   $('.danger',confirm).onclick=()=>control('remove',id)
   find('.native').onclick=()=>control('native',id)
-  find('.front').onclick=async()=>{
-    await control('first',id)
-    const current=items.get(id)
-    const rest=Array.from(items).filter(([key])=>key!==id)
-    if(!current)return
-    items.clear()
-    items.set(id,current)
-    for(const [key,j] of rest)items.set(key,j)
-    layout()
-  }
+  find('.front').onclick=()=>control('first',id)
   find('.copy').onclick=async()=>{
     try{
       const url=(await control('urls',id,{ids:[id]}))?.urls?.[0]
@@ -1995,16 +2404,17 @@ function draw(j) {
   const row=rows.get(j.id)||rowFor(j.id)
   const find=sel=>$(sel,row)
   const {state:s,progress:p}=j
-  const done=s==='complete', failed=s==='failed', locked=s==='saving'||s==='stopping'
+  const done=s==='complete', failed=s==='failed', locked=s==='saving'
   const received=done?p.total:p.received||0
-  const percent=done?'100':p.total?Math.min(100,100*received/p.total).toFixed(1):'0'
+  const full=done || p.total!=null && p.received===p.total && !p.active
+  const percent=full?'100':p.total?Math.min(99.9,100*received/p.total).toFixed(1):'0'
   const size=p.total!=null?BDM.size(received)+' / '+BDM.size(p.total):BDM.size(received)
   const status=done?(j.checked?'校验通过，已提交保存 ':'已提交保存 ')+BDM.size(p.total):
     s==='scheduled'?new Date(j.startAt).toLocaleString('zh-CN',{hour12:false}):
-    s==='running'?(p.checking?'校验中':p.mode?BDM.size(p.speed||0)+'/s':'正在连接'):BDM.status[s]
+    s==='running'?(p.checking?'校验中':!p.mode||p.mode==='probe'?'正在连接':BDM.size(p.speed||0)+'/s'):BDM.status[s]
   setText(find('.brief span'),status)
   setText(find('.transfer span'),done||p.total==null&&!received?j.site:size)
-  setText(find('.transfer span:last-child'),p.total||done?percent+'%':'')
+  setText(find('.transfer span:last-child'),p.total||full?percent+'%':'')
   find('.meter i').style.width=percent+'%'
   if(row.expanded&&view==='home') BDM.render(row.metrics,j)
   if(row.dataset.name!==j.name){
@@ -2012,6 +2422,8 @@ function draw(j) {
     find('b').textContent=j.name
     find('b').title=j.name
   }
+  const restart=done||failed||locked?'':BDM.restartNotice(p)
+  if(find('.cmd').title!==restart)find('.cmd').title=restart
   if(row.dataset.state===s && row.rate===j.speedLimit && row.mode===p.mode && row.error===j.error && row.cached===j.cached)return
   row.dataset.state=s
   row.rate=j.speedLimit
@@ -2022,7 +2434,6 @@ function draw(j) {
     s==='paused'?'继续':s==='scheduled'?'立即开始':'暂停')
   find('.cmd').hidden=locked
   find('.cmd').disabled=s==='pausing'
-  find('.cmd').title=p.mode==='single'?'单路任务继续时从头下载':''
   find('.front').hidden=s!=='queued'
   find('.native').hidden=!failed || j.checked
   find('.error').hidden=!failed
@@ -2061,15 +2472,22 @@ function layout() {
 }
 for(const name of ['search','category','state'])$('#'+name).oninput=layout
 function update(m){
-  if(m.reset){
-    for(const [id,j] of items)if(j.state==='complete')update({id})
-    return
+  const updates=m.reset ? Array.from(items.values()).filter(j=>j.state==='complete').map(j=>({id:j.id})) : m.updates
+  let changed=false
+  for(const {id,item} of updates){
+    const old=items.get(id)
+    if(!item){items.delete(id);rows.get(id)?.remove();rows.delete(id)}
+    else {items.set(id,item);draw(item)}
+    if(old?.state!==item?.state||old?.category!==item?.category||old?.name!==item?.name)changed=true
   }
-  const {id,item}=m
-  const old=items.get(id)
-  if(!item){items.delete(id);rows.get(id)?.remove();rows.delete(id)}
-  else {items.set(id,item);draw(item)}
-  if(old?.state!==item?.state||old?.category!==item?.category||old?.name!==item?.name)layout()
+  if(m.first && items.has(m.first)){
+    const first=items.get(m.first), all=Array.from(items)
+    items.clear()
+    items.set(m.first,first)
+    for(const [id,item] of all) items.set(id,item)
+    changed=true
+  }
+  if(changed)layout()
 }
 $('#clear').onclick=()=>control('clear')
 $('#pauseAll').onclick=()=>control('allPause')
@@ -2087,6 +2505,8 @@ function downloadBlob(blob,name) {
 }
 
 function hidePicker(){
+  const back=archive?'zip':'grab'
+  const wasOpen=!$('#picker').hidden
   pickerVersion++
   pickerAbort?.abort()
   pickerAbort=null
@@ -2095,16 +2515,22 @@ function hidePicker(){
   entries=[]
   archive=null
   $('#choices').replaceChildren()
+  $('#choices').removeAttribute('aria-busy')
   $('#zip').disabled=false
   $('#grab').disabled=false
+  if(wasOpen)$('#'+back).focus({preventScroll:true})
 }
+if(chrome.inPage) document.addEventListener('bdm-close',()=>{hidePicker();show()})
 function refreshSelection(){
   const visible=entries.filter(x=>!x.node.hidden)
-  const selected=entries.filter(x=>x.check.checked).length
-  $('#selectAll').disabled=!visible.length
-  $('#selectAll').textContent=visible.length&&visible.every(x=>x.check.checked)?'取消全选':'全选'
-  $('#pick').disabled=!selected
-  $('#count').textContent=archive?visible.length+' 个文件':'已选 '+selected+' 项'
+  if(archive)$('#count').textContent=visible.length+' 个文件'
+  else{
+    const selected=entries.filter(x=>x.check.checked).length
+    $('#selectAll').disabled=!visible.length
+    $('#selectAll').textContent=visible.length&&visible.every(x=>x.check.checked)?'取消全选':'全选'
+    $('#pick').disabled=!selected
+    $('#count').textContent='已选 '+selected+' 项'
+  }
   $('.no-results').hidden=!!visible.length
 }
 function filterPicker(){
@@ -2140,11 +2566,11 @@ function picker(data,zip=false) {
   $('#find').placeholder=zip?'搜索压缩包':'搜索文件名或链接'
   $('#kind').value=''
   for(const id of ['kind','pick','selectAll'])$('#'+id).hidden=zip
+  const choices=$('#choices')
   const fragment=document.createDocumentFragment()
   entries=data.map(data=>{
     const node=document.createElement(zip?'button':'label')
-    const check=document.createElement('input')
-    check.type='checkbox'
+    let check
     const label=document.createElement('span')
     const kind=document.createElement('em')
     if(zip){
@@ -2153,16 +2579,19 @@ function picker(data,zip=false) {
       kind.textContent=BDM.size(data.size)
       node.append(label,kind)
       node.onclick=async()=>{
+        if(choices.hasAttribute('aria-busy'))return
         const signal=pickerAbort.signal
         try{
           show('正在提取，请保持面板打开')
-          node.disabled=true
+          choices.setAttribute('aria-busy','true')
           const blob=await extractEntry(archive,data,signal)
           if(!signal.aborted){downloadBlob(blob,data.name);show('已提交保存 '+data.name)}
         }catch(err){if(!signal.aborted)show(err.message)}
-        finally{node.disabled=false}
+        finally{if(!signal.aborted)choices.removeAttribute('aria-busy')}
       }
     }else{
+      check=document.createElement('input')
+      check.type='checkbox'
       check.onchange=refreshSelection
       node.title=data.label+' '+data.url
       label.textContent=data.label
@@ -2180,8 +2609,8 @@ function picker(data,zip=false) {
   empty.className='no-results'
   empty.textContent='没有符合条件的文件'
   fragment.append(empty)
-  $('#choices').replaceChildren(fragment)
-  $('#choices').scrollTop=0
+  choices.replaceChildren(fragment)
+  choices.scrollTop=0
   refreshSelection()
   $('#find').focus({preventScroll:true})
 }
@@ -2261,39 +2690,74 @@ rt.onMessage.addListener(m=>{
   if(pending)pending.push(m)
   else update(m)
 })
-const initial=await call('list')
-for(const item of initial?.items||[])update({id:item.id,item})
+const initial=await call('list',{initial:true})
+update({updates:(initial?.items||[]).map(item=>({id:item.id,item}))})
 for(const m of pending)update(m)
 pending=null
-change(items.size?'home':'add')
+const draft=initial?.draft
+if(draft){
+  for(const id of draftFields)$('#'+id).value=draft.fields[id]
+  $('#when').onchange()
+  $('#options').open=draft.options
+}
+change(draft?.view||(items.size?'home':'add'))
 layout()
+if(draft){
+  for(const id of draft.expanded)rows.get(id)?.querySelector('.details').click()
+  $('#taskList').scrollTop=draft.top
+}
 }
 
 // 每个任务独立持有文件分块，不写入来源网站的存储空间。
 function createFile() {
+  const blockSize = 128 * 1024
   let parts = [], size = 0, blob
+  // 低速时每次可能只收到几个字节。只为尚未填满的块保留可写缓冲。
+  function append(index, offset, bytes) {
+    if (!parts[index] && !offset && bytes.length === blockSize) {
+      parts[index] = new Blob([bytes])
+      return
+    }
+    const part = parts[index] ??= {data:new Uint8Array(blockSize), spans:[]}
+    if (!part.spans) throw Error('文件分段重复')
+    const spans = part.spans
+    let i = 0
+    while (i < spans.length && spans[i].end <= offset) i++
+    const end = offset + bytes.length
+    if (spans[i]?.start < end) throw Error('文件分段重复')
+    if (i && spans[i-1].end === offset) spans[--i].end = end
+    else spans.splice(i,0,{start:offset,end})
+    if (spans[i+1]?.start === end) spans[i].end = spans.splice(i+1,1)[0].end
+    part.data.set(bytes,offset)
+    if (spans[0].start === 0 && spans[0].end === blockSize) parts[index] = new Blob([part.data])
+  }
   const writer = {
     truncate() { parts = []; size = 0; blob = null },
     write(data, {at}) {
       if (!data.length) return 0
-      parts.push({at, data:new Blob([data])})
-      size = Math.max(size, at + data.length)
+      for (let i=0; i<data.length;) {
+        const offset = at % blockSize
+        const count = Math.min(blockSize - offset, data.length - i)
+        append(Math.floor(at / blockSize),offset,data.subarray(i,i+count))
+        at += count
+        i += count
+      }
+      size = Math.max(size, at)
       return data.length
     },
     getSize() { return size },
     flush() {
       if (blob) return
-      parts.sort((a,b) => a.at - b.at)
-      let end = 0
-      const ordered = []
-      for (const part of parts) {
-        if (part.at > end) throw Error('文件分段不完整')
-        const data = part.at < end ? part.data.slice(end - part.at) : part.data
-        ordered.push(data)
-        end += data.size
+      for (let i=0; i<parts.length; i++) {
+        const part = parts[i]
+        if (part instanceof Blob) continue
+        if (!part || i !== parts.length-1 || part.spans.length !== 1 || part.spans[0].start !== 0) {
+          throw Error('文件分段不完整')
+        }
+        parts[i] = part.data.subarray(0,part.spans[0].end)
       }
-      if (end !== size) throw Error('文件长度不符')
-      blob = new Blob(ordered, {type:'application/octet-stream'})
+      blob = new Blob(parts, {type:'application/octet-stream'})
+      if (blob.size !== size) throw Error('文件长度不符')
       parts = []
     },
     async read(target, {at}) {
@@ -2371,10 +2835,10 @@ function engine(data) {
 }
 
 function submit(input, options) {
-  const url = httpUrl(input)
-  if (!url || url.length > 32768) return {error:'请输入有效的文件直链'}
+  const request = downloadLinks(input)
+  if (request.error) return request
   const {suggested, overrideName, sha256, startAt, paused, speedLimit} = options
-  return engine({cmd:'add', url, tab:1, ...prefs, suggested, overrideName, sha256, startAt, paused,
+  return engine({...request, tab:1, ...prefs, suggested, overrideName, sha256, startAt, paused,
     speedLimit:speedLimit ?? prefs.speedLimit})
 }
 
@@ -2394,14 +2858,7 @@ async function send(m) {
     case 'show': return openPanel()
     case 'capture': return prefs.auto ? submit(m.url,m) : {}
     case 'add': return submit(m.url,m)
-    case 'batch': {
-      if (m.urls.length > 100) return {error:'每批最多 100 个链接'}
-      for (const url of m.urls) {
-        const item = await submit(url,m)
-        if (item.error) return item
-      }
-      return {ok:true}
-    }
+    case 'batch': return submit(m.urls,m)
     case 'inline':
     case 'control': {
       const result = await engine({...m,cmd:'control'})
@@ -2412,6 +2869,7 @@ async function send(m) {
       return result
     }
     case 'notify': {
+      if (!m.pill) return
       const pill = {kind:'pill', ...m.pill}
       lastPill = ['complete','failed','removed'].includes(pill.state) ? null : pill
       if (!overlay?.isConnected) listeners.get('capture')(pill)
@@ -2457,6 +2915,7 @@ function openPanel() {
       root.querySelector('#settings').focus({preventScroll:true})
     }
     const close = () => {
+      root.dispatchEvent(new Event('bdm-close'))
       overlay.remove()
       if (previousFocus?.isConnected) previousFocus.focus?.({preventScroll:true})
       previousFocus = null

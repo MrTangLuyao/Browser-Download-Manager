@@ -1,12 +1,13 @@
 (() => {
   const ask = data => chrome.runtime.sendMessage({...data, to:'host'})
-  let auto = true, box, mini, label, speed, ring, hideTimer, last, hidden, pop, metrics, latest, floating=true, skip=[], types=[], pause, cancel, confirmTimer
+  let auto = false, box, mini, label, speed, ring, hideTimer, last, hidden, pop, metrics, latest, floating=true, skip=[], types=[], pause, cancel, confirmTimer
   const direct = /\.(?:zip|7z|rar|tar|gz|bz2|xz|tgz|zst|iso|img|bin|dmg|pkg|deb|rpm|apk|msi|exe|msix|whl|cab|vhdx?|ova|vmdk|crx|jar|gguf|safetensors)$/i
 
   ask({cmd:'prefs'}).then(config).catch(() => {})
   window.addEventListener('pageshow', e => {
     if (e.persisted && chrome.runtime?.id) {
-      box?.remove()
+      auto=false
+      dismiss()
       ask({cmd:'prefs'}).then(config).catch(() => {})
     }
   })
@@ -15,7 +16,7 @@
     if (!auto || !chrome.runtime?.id || !e.isTrusted || e.defaultPrevented ||
         e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
     const link = e.composedPath().find(x => x instanceof HTMLAnchorElement || x instanceof HTMLAreaElement)
-    if (!link || !link.getAttribute('href')?.trim() || link.hasAttribute('onclick') ||
+    if (!link || !link.getAttribute('href')?.trim() || link.hasAttribute('onclick') || link.onclick ||
         !/^https?:$/.test(link.protocol) || link.username || link.password ||
         link.hasAttribute('data-bdm-ignore') || link.href.includes('#') || /\.user\.js$/i.test(link.pathname) ||
         (!link.hasAttribute('download') && !direct.test(link.pathname) && !types.some(x=>link.pathname.toLowerCase().endsWith('.'+x)))) return
@@ -127,14 +128,20 @@
       mini.hidden=true
       pop.hidden=false
       BDM.render(metrics,latest)
+      close.focus({preventScroll:true})
     }
     hide.onclick=()=>{hidden=last;dismiss()}
-    close.onclick=collapse
+    function closeDetails(){
+      collapse()
+      expand.focus({preventScroll:true})
+    }
+    close.onclick=closeDetails
     manage.onclick=e=>{if(e.isTrusted)ask({cmd:'show'}).catch(()=>{})}
     shadow.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&e.repeat&&e.target.closest('button'))e.preventDefault()
       if(e.key==='Escape'&&!pop.hidden){
-        collapse()
-        expand.focus({preventScroll:true})
+        e.preventDefault()
+        closeDetails()
       }
     })
     for(const type of ['keydown','keyup','keypress','click'])shadow.addEventListener(type,e=>e.stopPropagation())
@@ -142,8 +149,13 @@
 
   chrome.runtime.onMessage.addListener(m=>{
     if(m.kind==='config')config(m.prefs)
-    if(m.kind!=='pill'||!floating||!document.documentElement||hidden===m.id)return
+    if(m.kind!=='pill'||!floating||!document.documentElement)return
     if(m.state==='removed'&&m.id!==last)return
+    // 当前任务结束后，调度器可能重新选中此前被隐藏的任务。
+    if(hidden===m.id){
+      if(box?.isConnected)dismiss()
+      return
+    }
     clearTimeout(hideTimer)
     if(m.state==='removed')return dismiss()
     if(!box)mount()
@@ -153,14 +165,15 @@
     const caption=m.state==='paused'?'继续':'暂停'
     if(pause.textContent!==caption)pause.textContent=caption
     pause.disabled=m.state==='pausing'
-    pause.title=latest?.progress?.mode==='single'?'单路任务继续时从头下载':''
+    pause.title=BDM.restartNotice(latest?.progress)
     const done=['failed','complete'].includes(m.state)
     if(!pop.hidden) {
       if(latest&&['running','paused','pausing','queued'].includes(m.state))BDM.render(metrics,latest)
       else collapse()
     }
     const running=m.state==='running'&&!latest?.progress?.checking
-    label.textContent=running?(m.percent==null?'下载中':m.percent+'%'):m.state==='running'?'校验中':BDM.status[m.state]
+    label.textContent=running?(m.percent==null?'下载中':m.percent+'%'):m.state==='running'?'校验中':
+      m.state==='paused'&&latest?.progress?.checking?'校验已暂停':BDM.status[m.state]
     speed.textContent=running?(m.speed?BDM.size(m.speed)+'/s':'正在连接'):''
     ring.style.setProperty('--p',(m.state==='complete'?100:(m.percent??0))+'%')
     if(!box.isConnected)document.documentElement.append(box)

@@ -76,6 +76,8 @@ async function installPanel(document, chrome) {
 ${js('panel').replaceAll('已保存 ', '已提交保存 ')}
 }
 
+${read('scripts/file.js')}
+
 ${read('scripts/adapter.js')}
 })()
 `

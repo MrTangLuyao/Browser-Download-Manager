@@ -1,5 +1,5 @@
-import { httpUrl, cleanName } from './meta.js'
-import { collectPageLinks } from './links.js'
+import { cleanName } from './meta.js'
+import { collectPageLinks, downloadLinks } from './links.js'
 import { defaults, readSettings } from './defaults.js'
 
 const rt = chrome.runtime
@@ -7,6 +7,9 @@ const engine = rt.getURL('engine.html')
 const panel = rt.getURL('panel.html')
 const optionsPage = rt.getURL('settings.html')
 const settings = () => chrome.storage.session.get(defaults)
+const pageKeys = ['auto','floating','skip','types']
+const pagePrefs = prefs => Object.fromEntries(pageKeys.map(key=>[key,prefs[key]]))
+const drafts = new Map()
 const ignore = () => {}
 const tabMessage = (id, data) => chrome.tabs.sendMessage(id, data, {frameId:0}).catch(ignore)
 const available = async () => (await rt.getContexts({documentUrls:[engine]})).length > 0
@@ -22,8 +25,8 @@ async function relay(data) {
 }
 
 function submit(input, suggested, tab, options={}) {
-  const url = httpUrl(input)
-  if (!url || url.length > 32768) return {error:'请输入有效的 HTTP 或 HTTPS 文件链接'}
+  const request = downloadLinks(input)
+  if (request.error) return request
   return serialize(async () => {
     if (!await available()) {
       await chrome.offscreen.createDocument({
@@ -33,7 +36,8 @@ function submit(input, suggested, tab, options={}) {
     }
     const prefs = await settings()
     const {overrideName,sha256,startAt,paused,folder,speedLimit}=options
-    return relay({cmd:'add', url, suggested:suggested ? cleanName(suggested) : '', tab,
+    return relay({...request,
+      suggested:suggested ? cleanName(suggested) : '', tab,
       ...prefs, overrideName, sha256, startAt, paused,
       folder:folder || prefs.folder, speedLimit:speedLimit ?? prefs.speedLimit})
   })
@@ -96,8 +100,22 @@ async function update(data) {
   if (data.tab != null) await tabMessage(data.tab, {kind:'pill', ...data.pill})
 }
 
+async function setPrefs(changes) {
+  await chrome.storage.session.set(changes)
+  const prefs=await settings()
+  if (pageKeys.some(key=>key in changes)) {
+    const config = {kind:'config',prefs:pagePrefs(prefs)}
+    for (const t of await chrome.tabs.query({})) tabMessage(t.id,config)
+  }
+  if (['simultaneous','globalLimit','perSite'].some(key=>key in changes) && await available()) {
+    await relay({cmd:'config',prefs})
+  }
+  return prefs
+}
+
 async function handle(msg, sender) {
-  if (msg.cmd === 'prefs') return settings()
+  if (msg.cmd === 'prefs') return sender.url === panel || sender.url === optionsPage ?
+    settings() : chrome.storage.session.get(pagePrefs(defaults))
   if (sender.url === engine) {
     switch (msg.cmd) {
       case 'notify': return update(msg)
@@ -116,36 +134,30 @@ async function handle(msg, sender) {
   if (sender.url === panel || (sender.url === optionsPage && ['prefsSet','reset'].includes(msg.cmd))) {
     switch (msg.cmd) {
       case 'add': return submit(msg.url, '', null, msg)
-      case 'batch': {
-        if (!Array.isArray(msg.urls) || msg.urls.length>100 || msg.urls.some(u=>!httpUrl(u)||u.length>32768)) throw new Error('请检查批量链接')
-        let count=0
-        for (const u of msg.urls) {
-          const result=await submit(u,'',null,msg)
-          if(result.error) return {error:'已添加 '+count+' 项，'+result.error}
-          count++
-        }
-        return {ok:true,count}
-      }
+      case 'batch': return submit(msg.urls,'',null,msg)
       case 'page': {
         const [tab]=await chrome.tabs.query({active:true,currentWindow:true})
         if(!tab || tab.url?.startsWith(rt.getURL(''))) throw new Error('请在目标网页点击工具栏中的 BDM')
         try {return (await chrome.scripting.executeScript({target:{tabId:tab.id},func:collectPageLinks}))[0].result}
         catch {throw new Error('请刷新目标网页后，从工具栏打开 BDM')}
       }
-      case 'reset':
-        await chrome.storage.session.set(defaults)
-        for (const t of await chrome.tabs.query({})) tabMessage(t.id,{kind:'config',prefs:defaults})
-        if(await available()) await relay({cmd:'config',prefs:defaults})
-        return defaults
-      case 'prefsSet': {
-        const changes = readSettings(msg)
-        await chrome.storage.session.set(changes)
-        const prefs=await settings()
-        for (const t of await chrome.tabs.query({})) tabMessage(t.id, {kind:'config',prefs})
-        if(await available()) await relay({cmd:'config',prefs})
-        return prefs
-      }
-      case 'list': return serialize(async () => await available() ? relay(msg) : {items:[]})
+      case 'reset': return serialize(()=>setPrefs(defaults))
+      case 'prefsSet': return serialize(()=>setPrefs(readSettings(msg)))
+      case 'expand': return serialize(async () => {
+        const {id} = await chrome.tabs.create({url:panel})
+        // 只交给刚打开的标签页，不把下载地址写入网址或浏览器存储。
+        drafts.set(id,msg.draft)
+        setTimeout(()=>drafts.delete(id),15000)
+      })
+      case 'list': return serialize(async () => {
+        const result = await available() ? await relay(msg) : {items:[]}
+        const id = sender.tab?.id
+        if (msg.initial && drafts.has(id)) {
+          result.draft = drafts.get(id)
+          drafts.delete(id)
+        }
+        return result
+      })
       case 'control': return serialize(async () => {
         if (!await available()) return {items:[]}
         const result = await relay(msg)

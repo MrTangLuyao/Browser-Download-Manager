@@ -1,40 +1,3 @@
-// 每个任务独立持有文件分块，不写入来源网站的存储空间。
-function createFile() {
-  let parts = [], size = 0, blob
-  const writer = {
-    truncate() { parts = []; size = 0; blob = null },
-    write(data, {at}) {
-      if (!data.length) return 0
-      parts.push({at, data:new Blob([data])})
-      size = Math.max(size, at + data.length)
-      return data.length
-    },
-    getSize() { return size },
-    flush() {
-      if (blob) return
-      parts.sort((a,b) => a.at - b.at)
-      let end = 0
-      const ordered = []
-      for (const part of parts) {
-        if (part.at > end) throw Error('文件分段不完整')
-        const data = part.at < end ? part.data.slice(end - part.at) : part.data
-        ordered.push(data)
-        end += data.size
-      }
-      if (end !== size) throw Error('文件长度不符')
-      blob = new Blob(ordered, {type:'application/octet-stream'})
-      parts = []
-    },
-    async read(target, {at}) {
-      const bytes = await blob.slice(at, at + target.length).arrayBuffer()
-      target.set(new Uint8Array(bytes))
-      return bytes.byteLength
-    },
-    close() {}
-  }
-  return {createSyncAccessHandle:() => writer, getFile:() => blob}
-}
-
 // 复用扩展的任务调度。网络请求始终留在脚本管理器的隔离环境内。
 class Transfer {
   constructor() {
@@ -100,10 +63,10 @@ function engine(data) {
 }
 
 function submit(input, options) {
-  const url = httpUrl(input)
-  if (!url || url.length > 32768) return {error:'请输入有效的文件直链'}
+  const request = downloadLinks(input)
+  if (request.error) return request
   const {suggested, overrideName, sha256, startAt, paused, speedLimit} = options
-  return engine({cmd:'add', url, tab:1, ...prefs, suggested, overrideName, sha256, startAt, paused,
+  return engine({...request, tab:1, ...prefs, suggested, overrideName, sha256, startAt, paused,
     speedLimit:speedLimit ?? prefs.speedLimit})
 }
 
@@ -123,14 +86,7 @@ async function send(m) {
     case 'show': return openPanel()
     case 'capture': return prefs.auto ? submit(m.url,m) : {}
     case 'add': return submit(m.url,m)
-    case 'batch': {
-      if (m.urls.length > 100) return {error:'每批最多 100 个链接'}
-      for (const url of m.urls) {
-        const item = await submit(url,m)
-        if (item.error) return item
-      }
-      return {ok:true}
-    }
+    case 'batch': return submit(m.urls,m)
     case 'inline':
     case 'control': {
       const result = await engine({...m,cmd:'control'})
@@ -141,6 +97,7 @@ async function send(m) {
       return result
     }
     case 'notify': {
+      if (!m.pill) return
       const pill = {kind:'pill', ...m.pill}
       lastPill = ['complete','failed','removed'].includes(pill.state) ? null : pill
       if (!overlay?.isConnected) listeners.get('capture')(pill)
@@ -186,6 +143,7 @@ function openPanel() {
       root.querySelector('#settings').focus({preventScroll:true})
     }
     const close = () => {
+      root.dispatchEvent(new Event('bdm-close'))
       overlay.remove()
       if (previousFocus?.isConnected) previousFocus.focus?.({preventScroll:true})
       previousFocus = null

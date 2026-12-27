@@ -6,71 +6,94 @@ const jobs = new Map()
 const host = data => rt.sendMessage({...data, to:'host'})
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const active = j => ['running','pausing'].includes(j.state)
-const busy = j => active(j) || ['queued','scheduled','saving','paused','stopping'].includes(j.state)
+const busy = j => active(j) || ['queued','scheduled','saving','paused'].includes(j.state)
 const list = () => Array.from(jobs.values())
-const idle = () => !list().some(j => j.state !== 'complete')
-let idleTimer, alarm, simultaneous=2, perSite=2, globalLimit=0
+const idle = () => cleaning === 0 && !list().some(j => j.state !== 'complete')
+let idleTimer, alarm, cleaning=0, simultaneous=2, perSite=2, globalLimit=0
+
+function scheduleIdle() {
+  clearTimeout(idleTimer)
+  if (idle()) idleTimer = setTimeout(() => host({cmd:'idle'}).catch(()=>{}), jobs.size ? 120000 : 1000)
+}
 
 function view(j) {
   const {id, name, state, progress, history, error, downloadId, limit} = j
   return {id, name, state, progress, history, error, downloadId, limit,
-    averages:j.averages, cached:!!j.blob, site:new URL(j.url).hostname,
+    cached:!!j.blob, site:j.host,
     startAt:j.startAt, speedLimit:j.speedLimit, checked:!!j.sha256, category:category(name)}
 }
 
-function notify(j, removed = false) {
-  if (!removed && !jobs.has(j.id)) return
-  const items = list()
-  const running = items.filter(busy)
-  const errors = items.some(t => t.state === 'failed')
-  const badge = running.length ? String(running.length) : errors ? '!' : ''
-  const current = running.filter(t => t.tab === j.tab).at(-1)
-  const t = current || j
-  const {received, total, speed} = t.progress
-  host({cmd:'notify', badge, tab:j.tab,
-    pill:{id:t.id, state:removed && !current ? 'removed' : t.state,
-      speed, percent:total ? Math.floor(received * 100 / total) : null,
-      stats:t.tab == null ? null : view(t)}
-  }).catch(() => {})
-  if (!removed || !jobs.has(j.id)) {
-    rt.sendMessage({to:'panel', id:j.id, item:removed ? null : view(j)}).catch(() => {})
-  }
-  clearTimeout(idleTimer)
-  if (idle()) idleTimer = setTimeout(() => host({cmd:'idle'}), jobs.size ? 120000 : 1000)
+// 一次批量操作只刷新一次面板，每个来源页只显示一个任务。
+const changes = new Set(), tabs = new Map()
+let lastBadge, first
+function notify(j) {
+  if (!changes.size) queueMicrotask(flush)
+  changes.add(j.id)
+  if (j.tab != null) tabs.set(j.tab,j)
 }
 
-function add(m) {
-  const existing = list().find(j => j.url === m.url && busy(j))
-  if (existing) {
-    if (m.sha256 && m.sha256.toLowerCase()!==existing.sha256?.toLowerCase()) {
-      return {error:'已有同一链接的任务，请先移除旧任务再指定校验值'}
-    }
-    if (m.tab != null && m.tab !== existing.tab) {
-      const old = existing.tab
-      existing.tab = m.tab
-      if (old != null) notify({...existing, tab:old}, true)
-    }
-    notify(existing)
-    return {ok:true, id:existing.id}
+function flush() {
+  const items = list(), running = items.filter(busy)
+  const badge = running.length ? String(running.length) : items.some(t => t.state === 'failed') ? '!' : ''
+  if (!tabs.size && badge !== lastBadge) host({cmd:'notify',badge}).catch(() => {})
+  lastBadge = badge
+  for (const [tab,last] of tabs) {
+    const t = running.findLast(j=>j.tab===tab && active(j)) || running.findLast(j=>j.tab===tab) || last
+    const {received, total, speed} = t.progress
+    const removed = jobs.get(t.id)?.tab !== tab
+    host({cmd:'notify', badge, tab, pill:{
+      id:t.id, state:removed ? 'removed' : t.state, speed,
+      percent:total ? Math.floor(received * 100 / total) : null,
+      stats:removed ? null : view(t)
+    }}).catch(() => {})
   }
-  if (jobs.size >= 150) {
-    const old = list().find(j => j.state === 'complete')
-    if (old) remove(old)
-    else return {error:'任务已满，请先清理任务'}
+  const updates = Array.from(changes,id=>({id,item:jobs.has(id) ? view(jobs.get(id)) : null}))
+  tabs.clear()
+  changes.clear()
+  rt.sendMessage({to:'panel',updates,first}).catch(() => {})
+  first = undefined
+  scheduleIdle()
+}
+
+function add(m, urls) {
+  const items = list()
+  const existing = new Map(items.filter(busy).map(j=>[j.url,j]))
+  const completed = items.filter(j=>j.state==='complete')
+  const unique = [...new Set(urls)]
+  const count = unique.filter(url=>!existing.has(url)).length
+  const excess = jobs.size + count - 150
+  if (excess > completed.length) return {error:'任务已满，请先清理任务'}
+  if (m.sha256 && unique.some(url=>existing.has(url) && m.sha256.toLowerCase()!==existing.get(url).sha256?.toLowerCase())) {
+    return {error:'已有同一链接的任务，请先移除旧任务再指定校验值'}
   }
-  const id = crypto.randomUUID()
+  for (let i=0; i<excess; i++) remove(completed[i])
   simultaneous = m.simultaneous
   globalLimit = m.globalLimit || 0
   perSite = m.perSite
-  const {speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt}=m
-  const j = {id, url:m.url, suggested:m.suggested, name:overrideName||filename(m.url, '', m.suggested),
-    speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt,host:new URL(m.url).hostname,
-    limit:m.limit, tab:m.tab, path:'rf-' + id + '.part',
-    state:startAt>Date.now()?'scheduled':m.paused?'paused':'queued', history:[], averages:[], progress:{}}
-  jobs.set(id, j)
-  notify(j)
+  let id
+  for (const url of unique) {
+    const j = existing.get(url) || create(m,url)
+    if (m.tab != null && m.tab !== j.tab) {
+      if (j.tab != null) notify({...j})
+      j.tab = m.tab
+    }
+    id = j.id
+    notify(j)
+  }
   pump()
-  return {ok:true, id}
+  return {ok:true, id, count}
+}
+
+function create(m,url) {
+  const id = crypto.randomUUID()
+  const {hostname:host,origin} = new URL(url)
+  const {speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt}=m
+  const j = {id, url, suggested:m.suggested, name:overrideName||filename(url, '', m.suggested),
+    speedLimit,sha256,overrideName,maxRetries,folder,sortFiles,saveAs,startAt,host,origin,
+    limit:m.limit, tab:m.tab, path:'rf-' + id + '.part',
+    state:startAt>Date.now()?'scheduled':m.paused?'paused':'queued', history:[], progress:{}}
+  jobs.set(id, j)
+  return j
 }
 
 function distributeRates() {
@@ -93,55 +116,87 @@ function pump() {
     else next=Math.min(next,j.startAt)
   }
   if(next!==Infinity) alarm=setTimeout(pump,Math.min(2147483640,Math.max(1,next-Date.now())))
-  let slots = simultaneous - list().filter(active).length
+  const sites = new Map()
+  const starting = []
+  const running = list().filter(active)
+  for (const j of running) sites.set(j.host,(sites.get(j.host)||0)+1)
+  let slots = simultaneous - running.length
   for (const j of jobs.values()) {
-    if (slots<=0) break
-    if (j.state !== 'queued' || list().filter(x=>x.host===j.host && active(x)).length>=perSite) continue
+    if (j.state !== 'queued') continue
+    if (j.blob) { save(j); continue }
+    if (slots<=0) continue
+    const used = sites.get(j.host)||0
+    if (used>=perSite) continue
+    sites.set(j.host,used+1)
     slots--
     j.state = 'running'
     notify(j)
-    if (!j.worker) {
-      const w = j.worker = new Worker('transfer.js', {type:'module'})
-      w.onmessage = ({data:m}) => {
-        if (j.worker !== w || !active(j)) return
-        switch (m.type) {
-          case 'name': j.name = m.name; break
-          case 'progress':
-            j.progress = m
-            j.history.push(m.speed)
-            j.averages.push(m.average)
-            if (j.averages.length > 90) j.averages.shift()
-            if (j.history.length > 90) j.history.shift()
-            notify(j)
-            break
-          case 'paused':
-            j.state = 'paused'
-            j.progress.speed = 0
-            notify(j)
-            pump()
-            break
-          case 'ready':
-            stopWorker(j)
-            j.name = m.name
-            j.blob = URL.createObjectURL(m.file.slice(0, m.file.size, 'application/octet-stream'))
-            save(j)
-            pump()
-            break
-          case 'failed': fail(j, m.error); break
-        }
-      }
-      w.onerror = () => { if (j.worker === w) fail(j, '下载进程异常结束') }
-    }
-    j.applied=j.speedLimit
-    j.worker.postMessage({type:'start', url:j.url, path:j.path, limit:j.limit, suggested:j.suggested,
-      speedLimit:j.applied,sha256:j.sha256,maxRetries:j.maxRetries,overrideName:j.overrideName})
+    starting.push(j)
   }
   distributeRates()
+  for (const j of starting) {
+    try { start(j) }
+    catch { fail(j, '无法启动下载进程，请重试') }
+  }
+}
+
+// 同站 HTTP/1.1 通常只有六个连接，其他请求可能仍在浏览器里排队。
+function siteTraffic(j) {
+  const now = Date.now()
+  if (now - (j.lastTraffic || 0) < 3000) return
+  const peers = list().filter(t=>t.origin===j.origin && t.state==='running')
+  const open = peers.reduce((n,t)=>n+(t.progress.open?.filter(Boolean).length || 0),0)
+  if (open < 6) return
+  for (const t of peers) {
+    t.lastTraffic = now
+    t.worker.postMessage({type:'siteBusy'})
+  }
+}
+
+function start(j) {
+  if (!j.worker) {
+    const w = j.worker = new Worker('transfer.js', {type:'module'})
+    w.onmessage = ({data:m}) => {
+      if (j.worker !== w || !active(j)) return
+      switch (m.type) {
+        case 'name': j.name = m.name; break
+        case 'progress':
+          j.progress = m
+          if (m.traffic && m.active) siteTraffic(j)
+          if (!m.checking) j.history.push(m.speed)
+          if (j.history.length > 30) j.history.shift()
+          notify(j)
+          break
+        case 'paused': paused(j); break
+        case 'ready':
+          stopWorker(j)
+          j.name = m.name
+          try { j.blob = URL.createObjectURL(m.file.slice(0, m.file.size, 'application/octet-stream')) }
+          catch { return fail(j, '无法读取临时文件，请重新下载') }
+          if (j.state === 'pausing') return paused(j)
+          save(j)
+          pump()
+          break
+        case 'failed': fail(j, m.error); break
+      }
+    }
+    w.onerror = () => { if (j.worker === w) fail(j, '下载进程异常结束') }
+  }
+  j.worker.postMessage({type:'start', url:j.url, path:j.path, limit:j.limit, suggested:j.suggested,
+    speedLimit:j.applied,sha256:j.sha256,maxRetries:j.maxRetries,overrideName:j.overrideName})
 }
 
 function stopWorker(j) {
   j.worker?.terminate()
   j.worker = null
+}
+
+function paused(j) {
+  j.state = j.resumeAfterPause ? 'queued' : 'paused'
+  j.resumeAfterPause = false
+  j.progress.speed = 0
+  notify(j)
+  pump()
 }
 
 async function discard(j) {
@@ -150,25 +205,30 @@ async function discard(j) {
   if (j.blob) URL.revokeObjectURL(j.blob)
   j.blob = null
   const path = j.path
-  for (let i = 0; i < 6; i++) {
-    try {
-      await (await navigator.storage.getDirectory()).removeEntry(path)
-      return
-    } catch (err) {
-      if (err.name === 'NotFoundError') return
-      await wait(80 * 2 ** i)
+  cleaning++
+  try {
+    for (let i = 0; i <= 7; i++) {
+      if (i) await wait(80 * 2 ** (i-1))
+      try {
+        await (await navigator.storage.getDirectory()).removeEntry(path)
+        return
+      } catch (err) {
+        if (err.name === 'NotFoundError') return
+      }
     }
+  } finally {
+    cleaning--
+    scheduleIdle()
   }
 }
 
-async function fail(j, error) {
-  j.state = 'stopping'
-  await discard(j)
-  if (!jobs.has(j.id)) return
+function fail(j, error) {
+  discard(j)
   j.state = 'failed'
+  j.progress.speed = 0
   j.error = error
   notify(j)
-  pump()
+  queueMicrotask(pump)
 }
 
 function saveFailed(j) {
@@ -225,9 +285,19 @@ async function saved(id, state, error) {
 
 function remove(j) {
   jobs.delete(j.id)
-  notify(j, true)
-  discard(j)
-  pump()
+  notify(j)
+  if (j.state !== 'complete') discard(j)
+}
+
+function toggle(j, pause) {
+  if (j.state === 'pausing') j.resumeAfterPause = !pause
+  else if (pause && j.state === 'running') {
+    j.state = 'pausing'
+    j.worker.postMessage({type:'pause'})
+  } else if (pause && j.state === 'queued') j.state = 'paused'
+  else if (!pause && j.state === 'paused') j.state = 'queued'
+  else return
+  notify(j)
 }
 
 function control(m) {
@@ -235,15 +305,7 @@ function control(m) {
   if (m.tab!=null && j?.tab!==m.tab) return {error:'任务已结束'}
   if(m.action==='urls') return {urls:list().filter(x=>!m.ids||m.ids.includes(x.id)).map(x=>x.url)}
   if(m.action==='allPause'||m.action==='allResume'){
-    for(const x of jobs.values()){
-      if(m.action==='allPause'){
-        if(x.state==='running'){x.state='pausing';x.worker.postMessage({type:'pause'})}
-        else if(x.state==='queued') x.state='paused'
-        else continue
-      }else if(x.state==='paused') x.state='queued'
-      else continue
-      notify(x)
-    }
+    for(const x of jobs.values()) toggle(x,m.action==='allPause')
     pump()
     return {}
   }
@@ -260,24 +322,22 @@ function control(m) {
     jobs.clear()
     jobs.set(j.id,j)
     for(const t of rest) jobs.set(t.id,t)
+    first = j.id
   }
   if(m.action==='now'&&j.state==='scheduled') j.state='queued'
-  if (m.action === 'native' && j.state === 'failed') return {native:j.url}
-  if (m.action === 'remove' && !['saving','stopping'].includes(j.state)) {
+  if (j.state === 'failed' && (m.action === 'retry' || m.action === 'native') &&
+      list().some(x=>x.url===j.url && busy(x))) return {error:'同一链接已有未结束的任务'}
+  if (m.action === 'native' && j.state === 'failed' && !j.sha256) return {native:j.url}
+  if (m.action === 'remove' && j.state !== 'saving') {
     remove(j)
+    pump()
     return {}
   }
-  if (m.action === 'pause') {
-    if (j.state === 'running') {
-      j.state = 'pausing'
-      j.worker.postMessage({type:'pause'})
-    } else if (j.state === 'queued') j.state = 'paused'
-  }
-  if (m.action === 'resume' && j.state === 'paused') j.state = 'queued'
+  if (m.action === 'pause' || m.action === 'resume') toggle(j,m.action==='pause')
   if (m.action === 'retry' && j.state === 'failed') {
     if (j.blob) { save(j); return {} }
     Object.assign(j, {state:'queued', path:'rf-' + crypto.randomUUID() + '.part',
-      history:[], averages:[], progress:{}, error:'', downloadId:null})
+      history:[], progress:{}, error:'', downloadId:null})
   }
   notify(j)
   pump()
@@ -288,7 +348,8 @@ rt.onMessage.addListener((m, sender, reply) => {
   if (m?.to !== 'engine' || sender.id !== rt.id || sender.tab) return
   try {
     switch (m.cmd) {
-      case 'add': reply(add(m)); break
+      case 'add': reply(add(m,[m.url])); break
+      case 'batch': reply(add(m,m.urls)); break
       case 'control': reply(control(m)); break
       case 'config':
         simultaneous=m.prefs.simultaneous

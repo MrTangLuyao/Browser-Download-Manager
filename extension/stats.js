@@ -59,10 +59,14 @@ globalThis.BDM = (() => {
   }
   `
   const status={queued:'排队中',scheduled:'定时下载',running:'下载中',paused:'已暂停',pausing:'正在暂停',
-    failed:'下载失败',saving:'正在保存',complete:'已保存',stopping:'正在清理'}
+    failed:'下载失败',saving:'正在保存',complete:'已保存'}
   const $=(el,s)=>el.querySelector(s)
   const set=(el,text)=>{if(el.textContent!==text)el.textContent=text}
   const latest=new WeakMap()
+  const receivedAll=p=>p.checking || (p.total!=null && p.received===p.total && !p.active)
+  function restartNotice(p){
+    return p?.mode==='single'&&!receivedAll(p)?'单路任务继续时从头下载':''
+  }
   function size(n){
     if(n==null)return '未知'
     let i=0
@@ -123,16 +127,20 @@ globalThis.BDM = (() => {
     }
     write('file',j.name)
     write('server',j.site)
-    const detail=p.checking?'正在校验 '+size(p.verified):!single&&!multi?'检查链接':
-      (single?'单路下载':'正在接收数据，'+p.active+' 路请求')+(p.retries?'，重试 '+p.retries+' 次':'')
-    write('state',j.state==='running'?detail:status[j.state])
+    const finished=receivedAll(p)
+    const open=p.open?.filter(Boolean).length ?? p.active
+    const receiving=open===p.active?'正在接收数据，'+open+' 路请求':open+' 路接收，'+(p.active-open)+' 路等待'
+    const detail=p.checking?(paused?'校验已暂停 ':'正在校验 ')+size(p.verified):finished?'下载完成':!single&&!multi?'检查链接':
+      (single?'单路下载':open?receiving:'正在连接')+(p.retries?'，重试 '+p.retries+' 次':'')
+    write('state',j.state==='running'||(paused&&p.checking)?detail:status[j.state])
     write('size',size(p.total))
     write('amount',size(p.received||0))
     write('speed',size(p.speed||0)+'/s')
     write('avg',size(p.average||0)+'/s')
-    write('eta',paused?'已暂停':p.checking?'校验中':p.total&&p.speed?duration((p.total-p.received)/p.speed):'估算中')
-    write('resume',single?'不支持，继续时从头下载':multi?'支持':'检测中')
-    const percent=p.total?Math.min(p.received>=p.total?100:99.9,(p.received||0)/p.total*100).toFixed(1):null
+    const failed=j.state==='failed'
+    write('eta',failed?'已停止':paused?'已暂停':p.checking?'校验中':finished?'已完成':p.total&&p.speed?duration((p.total-p.received)/p.speed):'估算中')
+    write('resume',failed?(j.cached?'可重新保存':'需重新下载'):p.checking?'可继续校验':finished?'无需续传':single?'不支持，继续时从头下载':multi?'支持':'检测中')
+    const percent=finished?'100.0':p.total?Math.min(99.9,(p.received||0)/p.total*100).toFixed(1):null
     write('percent',percent==null?'未知':percent+'%')
     $(root,'.total i').style.width=(percent||0)+'%'
     if(percent!=null)$(root,'.total').setAttribute('aria-valuenow',percent)
@@ -143,6 +151,7 @@ globalThis.BDM = (() => {
   }
   function renderConnections(root,j) {
     const p=j.progress||{},paused=j.state==='paused'
+    const finished=receivedAll(p)
     const n=p.mode==='single'?1:j.limit
     const strip=$(root,'.strip'),map=p.map||[]
     if(strip.children.length!==map.length)strip.replaceChildren(...map.map(()=>document.createElement('i')))
@@ -156,10 +165,12 @@ globalThis.BDM = (() => {
     }))
     for(let i=0;i<n;i++){
       const row=lines.children[i].children
+      const stopped=j.state==='failed'&&!finished
+      const done=finished ? p.counts?.[i]>0||n===1 : !stopped&&!paused&&!p.busy?.[i]&&!p.open?.[i]&&p.counts?.[i]>0
       set(row[1],size(p.counts?.[i]||0))
-      set(row[2],size(paused?0:p.rates?.[i]||0)+'/s')
-      row[3].style.setProperty('--v',Math.round((p.lanes?.[i]||0)*100)+'%')
-      set(row[4],paused?'已暂停':p.checking?'已完成':p.open?.[i]?'接收中':p.busy?.[i]?'等待中':p.counts?.[i]?'已完成':'空闲')
+      set(row[2],size(paused||done?0:p.rates?.[i]||0)+'/s')
+      row[3].style.setProperty('--v',done?'100%':Math.round((p.lanes?.[i]||0)*100)+'%')
+      set(row[4],done?'已完成':stopped?'已停止':paused?'已暂停':p.open?.[i]?'接收中':p.busy?.[i]?'等待中':'空闲')
     }
   }
   function ripple(root){
@@ -174,5 +185,5 @@ globalThis.BDM = (() => {
       wave.animate([{transform:'scale(0)',opacity:.25},{transform:'scale(1)',opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>wave.remove()
     })
   }
-  return {css,status,size,create,render,ripple}
+  return {css,status,size,create,render,ripple,restartNotice}
 })()

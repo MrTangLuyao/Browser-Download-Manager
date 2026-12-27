@@ -10,22 +10,28 @@ const invalid = () => fatal('服务器返回的分段与请求不符，已停止
 let job, file, writer, group, output, source, validator, total = null, received = 0
 let cursor = 0, queued = [], limit, retries = 0, active = 0, running = false
 let mode = 'probe', nextSize, cooldown = 0, lastIncrease = 0
-let previous, previousBytes, speed = 0
+let siteBusyAt = 0, traffic = false, reschedule = false
+let slotChange
+let previous, speed = 0
 let elapsedMs = 0
 let assembled = false, checking = false, verified = 0, hash
 let bytesPerMs = 0, budget = 0, updated = 0, throttleTimer
 const waiting = []
-let counters, samples, rates
+let counters, rates
+const samples = []
 const coverage = new Float64Array(bins)
 const routes = new Map()
 
 self.onmessage = ({ data }) => {
-  if (data.type === 'pause') group?.abort()
+  if (data.type === 'pause') {
+    reschedule = false
+    group?.abort()
+  }
+  if (data.type === 'siteBusy') siteBusyAt = performance.now()
   if (data.type === 'speed') setSpeed(data.speedLimit)
   if (data.type === 'start' && !running) {
     job = data
     counters ??= new Float64Array(job.limit)
-    samples ??= new Float64Array(job.limit)
     rates ??= new Float64Array(job.limit)
     job.maxRetries = Number.isInteger(data.maxRetries) ? Math.min(8, Math.max(0, data.maxRetries)) : 3
     run()
@@ -33,11 +39,35 @@ self.onmessage = ({ data }) => {
 }
 
 // 同一个任务的所有请求共用一份额度。网络停顿后最多攒下 250 毫秒的额度。
-function setSpeed(kib) {
-  bytesPerMs = Number.isFinite(kib) && kib > 0 ? kib * 1024 / 1000 : 0
-  budget = 0
-  updated = performance.now()
+function setSpeed(kib, initial = false) {
+  const next = Number.isFinite(kib) && kib > 0 ? kib * 1024 / 1000 : 0
+  if (!initial && next === bytesPerMs) return
+  const now = performance.now()
+  const slower = next && (!bytesPerMs || next < bytesPerMs)
+  budget = initial || !next ? 0 : budget + (now-updated)*bytesPerMs
+  updated = now
+  bytesPerMs = next
+  if (!initial && slower && mode === 'multi' && !group.signal.aborted && routes.size) {
+    let outstanding = 0
+    for (const p of routes.values()) outstanding += p.end-p.at
+    // 仅在大幅降速时重新分配尚未写入的区间，小幅调速保留原连接。
+    if (outstanding > 2 * readAhead() * laneLimit()) {
+      reschedule = true
+      group.abort()
+      return
+    }
+  }
   distribute()
+  wakeLanes()
+}
+
+// 限速时按每路约 48 KB/s 分配请求，避免脚本管理器一次预读数十个大分段。
+function laneLimit() {
+  return bytesPerMs ? Math.min(limit, Math.ceil(bytesPerMs * 1000 / (48 * 1024))) : limit
+}
+
+function readAhead() {
+  return bytesPerMs ? Math.max(32768, Math.floor(bytesPerMs * 5000 / laneLimit())) : Infinity
 }
 
 function distribute(scheduled = false) {
@@ -70,34 +100,54 @@ function allowance(want) {
   })
 }
 
+function startMeter() {
+  previous = performance.now()
+  speed = 0
+  rates.fill(0)
+  samples.length = 0
+  samples.push({at:previous,received,counts:Array.from(counters)})
+}
+
+function stopMeter() {
+  const now = performance.now()
+  if (!assembled) elapsedMs += now - previous
+  previous = now
+  speed = 0
+  rates.fill(0)
+}
+
 function report() {
   const now = performance.now()
   const elapsed = now - previous
-  if (elapsed >= 200) {
-    const current = Math.max(0, received - previousBytes) * 1000 / elapsed
+  const counts = Array.from(counters)
+  if (!assembled && elapsed >= 200) {
+    // 复用各路统计快照，避免把几秒一次的数据包当成一次刷新的瞬时速度。
+    while (samples.length>1 && samples[1].at <= now-6000) samples.shift()
+    const first = samples[0]
+    const scale = 1000 / (now-first.at)
     elapsedMs += elapsed
     for (let i = 0; i < job.limit; i++) {
-      const rate = (counters[i] - samples[i]) * 1000 / elapsed
-      rates[i] = rates[i] ? rates[i] * 0.46 + rate * 0.54 : rate
-      samples[i] = counters[i]
+      rates[i] = (counts[i] - first.counts[i]) * scale
     }
-    speed = speed ? speed * 0.62 + current * 0.38 : current
+    speed = (received-first.received) * scale
+    samples.push({at:now,received,counts})
     previous = now
-    previousBytes = received
   }
   postMessage({type:'progress', received, total, speed, mode, retries, active, checking, verified,
+    traffic:traffic || waiting.length>0,
     average:elapsedMs ? received * 1000 / elapsedMs : 0,
-    counts:Array.from(counters.subarray(0,job.limit)),
+    counts,
     busy:Array.from({length:job.limit},(_,i)=>routes.has(i)),
     open:Array.from({length:job.limit},(_,i)=>!!routes.get(i)?.open),
     rates:Array.from(rates.subarray(0, mode === 'multi' ? job.limit : 1)),
-    limit: mode === 'multi' ? limit : 1,
+    limit: mode === 'multi' ? laneLimit() : 1,
     map: total ? Array.from(coverage, x => Math.min(100, Math.round(x * bins * 100 / total))) : [],
     lanes: Array.from({length:mode === 'multi' ? job.limit : 1}, (_,i) => {
-      const p = routes.get(i)
+      const p = routes.get(i) || (group.signal.aborted && queued.find(part=>part.id===i))
       return p?.end ? (p.at - p.start) / (p.end - p.start) : 0
     })
   })
+  traffic = false
 }
 
 function deposit(bytes, at) {
@@ -138,12 +188,14 @@ function checkStatus(r) {
   if (r.status === 412 || r.status === 416) throw changed()
   if ([408,425,429,500,502,503,504].includes(r.status)) {
     const after = r.headers.get('Retry-After')
-    let ms = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()
+    const ms = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()
     if (ms > 120000) throw fatal('服务器要求稍后再试')
     if (r.status === 429 || r.status === 503) {
-      limit = Math.max(1, Math.ceil(limit / 2))
-      lastIncrease = performance.now()
-      cooldown = Math.max(cooldown, Date.now() + (ms > 0 ? ms : 800))
+      // 同一批已经发出的请求可能一起被限流。等待期内只延长截止时间。
+      const now = performance.now()
+      if (now >= cooldown) limit = Math.max(1, Math.ceil(laneLimit() / 2))
+      cooldown = Math.max(cooldown, now + (ms > 0 ? ms : 800))
+      lastIncrease = cooldown
     }
     throw new Error('服务器暂不可用 ' + r.status)
   }
@@ -184,27 +236,51 @@ function checkRange(r, from, end, size) {
   return +m[3]
 }
 
-// The inactivity deadline follows the last byte, not the age of a healthy stream.
-async function request(headers, consume) {
-  while (active >= limit || cooldown > Date.now()) {
-    await delay(Math.max(75, cooldown - Date.now()), group.signal)
-  }
+function waitForSlot() {
   group.signal.throwIfAborted()
+  slotChange ??= Promise.withResolvers()
+  return slotChange.promise
+}
+
+function wakeLanes() {
+  slotChange?.resolve()
+  slotChange = null
+}
+
+// 只在网络无响应时计时，等待本地限速额度不算超时。
+async function request(headers, consume, part) {
+  for (;;) {
+    group.signal.throwIfAborted()
+    const wait = cooldown - performance.now()
+    if (wait > 0) await delay(wait, group.signal)
+    else if (active >= laneLimit()) await waitForSlot()
+    else break
+  }
   const local = new AbortController()
   const signal = AbortSignal.any([group.signal, local.signal])
-  let last = performance.now(), timer, throttled = false
+  let last = performance.now(), timer, throttled = false, pending = true
   function check() {
-    const left = throttled ? timeout : timeout - (performance.now() - last)
+    // 排队的请求还没拿到响应头。开始接收后只根据自身数据判断是否超时。
+    const since = pending ? Math.max(last,siteBusyAt) : last
+    const left = throttled ? timeout : timeout - (performance.now() - since)
     if (left <= 0) local.abort()
     else timer = setTimeout(check, left)
   }
   check()
   active++
   try {
+    if (part) headers = rangeHeaders(part)
     const r = await fetch(mode === 'multi' ? source : job.url, {
-      signal, headers, cache:'no-store', credentials:'include', referrerPolicy:'no-referrer'
+      signal, headers, cache:'no-store', credentials:'include', referrerPolicy:'no-referrer',
+      onProgress() {
+        pending = false
+        if (part) part.open = true
+        traffic = true
+        last = performance.now()
+      }
     })
     signal.throwIfAborted()
+    pending = false
     last = performance.now()
     return await consume(r, (waiting = false) => {
       throttled = waiting
@@ -214,45 +290,61 @@ async function request(headers, consume) {
     if (local.signal.aborted) throw new Error('等待数据超时')
     throw e
   } finally {
+    if (part) part.open = false
     active--
+    wakeLanes()
     clearTimeout(timer)
     local.abort()
   }
 }
 
-// Keep file offsets exclusive at the upper bound. Never commit a byte beyond it.
+// 分段取左闭右开区间。收到正常结束信号后才写入最后一个字节，
+// 这样尾端断流只需从原偏移继续，随机写入和顺序拼接都不会重复计数。
 async function copy(r, p, tick) {
   const reader = r.body?.getReader()
+  if (!reader && p.end === 0) return
   if (!reader) throw invalid()
   p.open=true
   const buf = new Uint8Array(256 * 1024)
-  let used = 0
+  let used = 0, lastByte, flushedAt = performance.now()
   function flush() {
-    deposit(buf.subarray(0, used), p.at)
-    if (p.id != null) counters[p.id] += used
-    p.at += used
+    if (!used) return
+    const count = used
     used = 0
+    deposit(buf.subarray(0, count), p.at)
+    counters[p.id] += count
+    p.at += count
+    flushedAt = performance.now()
   }
   function append(value) {
+    if (p.at + used + value.length === p.end) {
+      lastByte = value[value.length - 1]
+      value = value.subarray(0, -1)
+    }
     if (value.length >= buf.length) {
       flush()
       deposit(value, p.at)
-      if (p.id != null) counters[p.id] += value.length
+      counters[p.id] += value.length
       p.at += value.length
     } else {
       if (used + value.length > buf.length) flush()
       buf.set(value, used)
       used += value.length
       const threshold = bytesPerMs ? Math.min(65536, bytesPerMs * 180 / Math.max(1, active)) : 65536
-      if (used >= threshold) flush()
+      if (used >= threshold || performance.now()-flushedAt >= 300) flush()
     }
   }
   try {
     for (;;) {
       const {done, value} = await reader.read()
       group.signal.throwIfAborted()
-      if (done) break
-      if (p.end !== null && p.at + used + value.length > p.end) throw invalid()
+      if (done) {
+        if (lastByte !== undefined) buf[used++] = lastByte
+        break
+      }
+      if (!value.length) continue
+      traffic = true
+      if (lastByte !== undefined || (p.end !== null && p.at + used + value.length > p.end)) throw invalid()
       if (!bytesPerMs) append(value)
       else {
         // 每个流只保留当前读取块，分配完额度后才读取下一块。
@@ -267,9 +359,9 @@ async function copy(r, p, tick) {
       tick()
     }
   } finally {
-    flush()
     p.open=false
     reader.releaseLock()
+    flush()
   }
   if (p.end !== null && p.at !== p.end) throw new Error('网络连接提前中断')
 }
@@ -303,11 +395,10 @@ async function checkSpace() {
 async function begin() {
   const probe = mode !== 'single' && job.limit !== 1
   mode = probe ? 'probe' : 'single'
-  received = previousBytes = speed = 0
+  received = 0
   elapsedMs = 0
   counters.fill(0)
-  samples.fill(0)
-  rates.fill(0)
+  startMeter()
   coverage.fill(0)
   writer.truncate(0)
   total = null
@@ -340,6 +431,7 @@ async function begin() {
     routes.set(0, p)
     report()
     try { await copy(r, p, tick) } finally { routes.clear() }
+    if (total === null) coverage.fill(received / bins)
     total = received
     return false
   })
@@ -352,18 +444,28 @@ async function begin() {
 function take() {
   if (queued.length) return queued.shift()
   if (cursor >= total) return
+  const lanes = laneLimit()
   const start = cursor
-  const share = Math.ceil((total - start) / Math.max(1, limit - routes.size))
-  const size = Math.min(nextSize, Math.max(256 * 1024, share))
+  const share = Math.ceil((total - start) / Math.max(1, lanes - routes.size))
+  const size = Math.min(readAhead(), nextSize, Math.max(256 * 1024, share))
   cursor = Math.min(total, start + size)
   return {start, at:start, end:cursor}
 }
 
+function rangeHeaders(p) {
+  const end = p.at + readAhead()
+  if (end < p.end) {
+    queued.unshift({start:end,at:end,end:p.end})
+    p.end = end
+  }
+  return {Range:'bytes=' + p.at + '-' + (p.end - 1), 'If-Range':validator[1]}
+}
+
 async function lane(id) {
   while (!group.signal.aborted) {
-    if (id >= limit) {
+    if (id >= laneLimit()) {
       if (cursor === total && !queued.length) return
-      await delay(600, group.signal)
+      await waitForSlot()
       continue
     }
     const p = take()
@@ -372,32 +474,26 @@ async function lane(id) {
     routes.set(id, p)
     try {
       await retry(async () => {
-        if (p.at === p.end) {
-          // All bytes arrived but framing failed. Recheck the final byte.
-          p.at--
-          received--
-          coverage[Math.min(bins - 1, Math.floor(p.at / total * bins))]--
-        }
         const from = p.at
         const then = performance.now()
-        await request({Range:'bytes=' + from + '-' + (p.end - 1), 'If-Range':validator[1]},
-          async (r, tick) => {
-            checkStatus(r)
-            if (r.url !== source) throw changed()
-            checkRange(r, from, p.end, total)
-            if (r.headers.get(validator[0]) !== validator[1]) throw changed()
-            await copy(r, p, tick)
-          })
+        await request(null, async (r, tick) => {
+          checkStatus(r)
+          if (r.url !== source) throw changed()
+          checkRange(r, from, p.end, total)
+          if (r.headers.get(validator[0]) !== validator[1]) throw changed()
+          await copy(r, p, tick)
+        }, p)
         const now = performance.now()
         const target = (p.end - from) * 900 / Math.max(1, now - then)
         nextSize = Math.round(Math.min(8 * MiB, Math.max(MiB / 4, nextSize * 0.75 + target * 0.25)))
         if (limit < job.limit && now - lastIncrease > 4000) {
           lastIncrease = now
           limit++
+          wakeLanes()
         }
       })
     } catch (err) {
-      queued.push(p)
+      if (p.at < p.end) queued.push(p)
       throw err
     } finally {
       routes.delete(id)
@@ -432,45 +528,61 @@ async function verify() {
   if (actual !== job.sha256.toLowerCase()) throw fatal('SHA-256 校验不匹配，已停止保存')
 }
 
-async function run() {
-  running = true
+function startGroup() {
   group = new AbortController()
   group.signal.addEventListener('abort', distribute, {once:true})
-  setSpeed(job.speedLimit)
-  limit = job.limit
-  previous = performance.now()
-  previousBytes = received
-  samples.set(counters)
-  rates.fill(0)
-  speed = 0
+  group.signal.addEventListener('abort', wakeLanes, {once:true})
+}
+
+async function run() {
+  running = true
+  startGroup()
+  setSpeed(job.speedLimit,true)
+  limit ??= job.limit
+  startMeter()
   const timer = setInterval(report, 300)
   let lanes = []
   try {
     if (job.sha256 && !/^[0-9a-f]{64}$/i.test(job.sha256)) throw fatal('SHA-256 应为 64 位十六进制值')
-    if (!writer) {
+    if (!assembled && !writer) {
       const root = await navigator.storage.getDirectory()
       file = await root.getFileHandle(job.path, {create:true})
       writer = await file.createSyncAccessHandle()
     }
     if (!assembled && mode !== 'multi') await retry(begin)
     if (!assembled && mode === 'multi') {
-      lanes = Array.from({length:job.limit}, (_, i) => lane(i))
-      await Promise.all(lanes)
+      for (;;) {
+        lanes = Array.from({length:job.limit}, (_, i) => lane(i))
+        try { await Promise.all(lanes) }
+        catch (err) { if (!reschedule) throw err }
+        if (!reschedule) break
+        await Promise.allSettled(lanes)
+        if (!reschedule) break
+        reschedule = false
+        startGroup()
+      }
     }
     group.signal.throwIfAborted()
-    if (received !== total || writer.getSize() !== total || queued.length) throw invalid()
-    writer.flush()
-    assembled = true
-    if (job.sha256) await verify()
+    if (!assembled) {
+      if (received !== total || writer.getSize() !== total || queued.length) throw invalid()
+      stopMeter()
+      writer.flush()
+      assembled = true
+    }
+    if (job.sha256 && writer) await verify()
     release()
+    const result = await file.getFile()
+    group.signal.throwIfAborted()
     report()
-    postMessage({type:'ready', file:await file.getFile(), name:output})
+    postMessage({type:'ready', file:result, name:output})
   } catch (err) {
     const paused = group.signal.aborted
     group.abort()
     await Promise.allSettled(lanes)
+    if (!paused) checking = false
+    stopMeter()
+    report()
     if (paused) {
-      report()
       postMessage({type:'paused'})
     } else {
       try { release() } catch {}

@@ -16,10 +16,14 @@ const reserved = /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|(?:com|lpt)[0-9¹
 const encoder = new TextEncoder();
 
 export function cleanName(value) {
+  return usableName(value) || 'download';
+}
+
+function usableName(value) {
   let name = String(value ?? '').split(/[\\/]/).pop().toWellFormed().normalize('NFC')
     .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
     .replace(/[<>:"|?*]/g, '_').replace(/^[\s.]+|(?<![\s.])[\s.]+$/g, '');
-  if (!name) return 'download';
+  if (!name) return '';
   if (reserved.test(name)) name = '_' + name;
 
   // 给浏览器追加的重名序号和临时后缀留出空间。
@@ -44,18 +48,30 @@ function extendedName(raw) {
   try { return decodeURIComponent(parts[2]); } catch { return ''; }
 }
 
+function plainName(raw) {
+  // 部分站点把 UTF8 字节直接放在 filename 中，Fetch 按单字节返回。
+  if (/[\xc2-\xf4][\x80-\xbf]/.test(raw) && !/[^\x00-\xff]/.test(raw)) {
+    try {
+      const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+      raw = new TextDecoder('utf-8', {fatal:true}).decode(bytes);
+    } catch {}
+  }
+  try { return decodeURIComponent(raw); } catch { return raw; }
+}
+
 export function filename(url, disposition, suggested = '') {
   const params = /(?:^|;)\s*([^;=\s]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;"]*))/g;
   let fallback = '';
   for (const [, key, quoted, bare] of String(disposition ?? '').matchAll(params)) {
     const value = quoted?.replace(/\\(["\\])/g, '$1') ?? bare.trim();
     if (key.toLowerCase() === 'filename*') {
-      const decoded = extendedName(value);
-      if (decoded.trim()) return cleanName(decoded);
+      const decoded = usableName(extendedName(value));
+      if (decoded) return decoded;
     }
-    if (key.toLowerCase() === 'filename' && value.trim()) fallback ||= value;
+    if (key.toLowerCase() === 'filename') fallback ||= usableName(plainName(value));
   }
-  if (fallback || suggested) return cleanName(fallback || suggested);
+  fallback ||= usableName(suggested);
+  if (fallback) return fallback;
   const address = httpUrl(url);
   if (!address) return 'download';
   const last = new URL(address).pathname.split('/').pop();
