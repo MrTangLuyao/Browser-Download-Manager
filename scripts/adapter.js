@@ -75,7 +75,7 @@ function handoff(file, name) {
 }
 
 let prefs = {...defaults}, sequence = 0
-let overlay, panelReady, lastPill
+let overlay, panelReady, lastPill, focusPanel, previousFocus
 const listeners = new Map()
 function syncCapture() {
   const visible = prefs.floating && !overlay?.isConnected
@@ -165,17 +165,48 @@ function openPanel() {
     css.textContent = panelCSS
     const panel = document.createElement('div')
     panel.className = 'panel'
+    panel.setAttribute('role','dialog')
+    panel.setAttribute('aria-modal','true')
+    panel.setAttribute('aria-label','BDM')
     panel.innerHTML = panelHTML
     root.append(css,panel)
+    const manager = root.querySelector('#manager')
+    const settings = root.querySelector('#prefs')
+    focusPanel = () => {
+      const target = !settings.hidden ? settings.querySelector('[aria-pressed=true]') :
+        !root.querySelector('#picker').hidden ? root.querySelector('#find') :
+        manager.querySelector('nav [aria-pressed=true]')
+      target?.focus({preventScroll:true})
+    }
+    settings.hidden = true
+    settings.querySelector('[data-group=files]').hidden = true
+    function exitSettings() {
+      settings.hidden = true
+      manager.hidden = false
+      root.querySelector('#settings').focus({preventScroll:true})
+    }
     const close = () => {
       overlay.remove()
+      if (previousFocus?.isConnected) previousFocus.focus?.({preventScroll:true})
+      previousFocus = null
       syncCapture()
     }
     panel.addEventListener('click',e => { if (e.target === panel) close() })
     for (const type of ['keyup','keydown','keypress','paste','copy','input','click','submit']) {
       root.addEventListener(type,e => {
         e.stopPropagation()
-        if (type === 'keydown' && e.key === 'Escape') close()
+        if (type === 'keydown' && e.key === 'Tab') {
+          const controls = Array.from(root.querySelectorAll('button,input,select,textarea,summary'))
+            .filter(el => el.tabIndex >= 0 && !el.disabled && el.checkVisibility({visibilityProperty:true}))
+          if (controls.length && root.activeElement === (e.shiftKey ? controls[0] : controls.at(-1))) {
+            e.preventDefault()
+            controls.at(e.shiftKey ? -1 : 0).focus()
+          }
+        }
+        if (type === 'keydown' && !e.isComposing && e.key === 'Escape') {
+          if (!settings.hidden) { e.preventDefault(); exitSettings() }
+          else if (root.querySelector('#picker').hidden) close()
+        }
       })
     }
     const doc = {
@@ -188,16 +219,27 @@ function openPanel() {
       createDocumentFragment:() => document.createDocumentFragment()
     }
     const api = endpoint('panel')
+    api.inPage = true
     api.extension = {getViews:() => []}
-    api.storage = {onChanged:{addListener() {}}}
     api.tabs = {getCurrent:async() => ({}),remove:close}
+    let settingsReady
+    api.runtime.openOptionsPage = async () => {
+      settingsReady ??= mountSettings(settings,{version,close:exitSettings,send})
+      manager.hidden = true
+      settings.hidden = false
+      settings.scrollTop = 0
+      settings.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+      return settingsReady
+    }
     root.querySelector('#reset').title = '恢复当前页面的默认设置'
     panelReady = installPanel(doc,api)
-    root.querySelector('#grab').hidden = false
   }
-  document.documentElement.append(overlay)
+  if (!overlay.isConnected) {
+    previousFocus = document.activeElement
+    document.documentElement.append(overlay)
+  }
   syncCapture()
-  return panelReady
+  return panelReady.then(() => { if (overlay.isConnected) focusPanel() })
 }
 
 installEngine(endpoint('engine'), Transfer, {storage:{getDirectory:() => ({removeEntry() {}})}},

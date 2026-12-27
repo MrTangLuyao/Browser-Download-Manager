@@ -8,6 +8,7 @@
   "permissions": ["downloads", "offscreen", "contextMenus", "storage", "scripting"],
   "host_permissions": ["https://*/*", "http://*/*"],
   "background": { "service_worker": "background.js", "type": "module" },
+  "options_ui": { "page": "settings.html", "open_in_tab": true },
   "icons": {"16":"16.png","32":"32.png","48":"48.png","128":"128.png"},
   "action": {
     "default_title": "BDM 下载管理",

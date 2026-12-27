@@ -5,6 +5,7 @@ import { defaults, readSettings } from './defaults.js'
 const rt = chrome.runtime
 const engine = rt.getURL('engine.html')
 const panel = rt.getURL('panel.html')
+const optionsPage = rt.getURL('settings.html')
 const settings = () => chrome.storage.session.get(defaults)
 const ignore = () => {}
 const tabMessage = (id, data) => chrome.tabs.sendMessage(id, data, {frameId:0}).catch(ignore)
@@ -112,7 +113,7 @@ async function handle(msg, sender) {
       })
     }
   }
-  if (sender.url === panel) {
+  if (sender.url === panel || (sender.url === optionsPage && ['prefsSet','reset'].includes(msg.cmd))) {
     switch (msg.cmd) {
       case 'add': return submit(msg.url, '', null, msg)
       case 'batch': {
@@ -131,7 +132,7 @@ async function handle(msg, sender) {
         try {return (await chrome.scripting.executeScript({target:{tabId:tab.id},func:collectPageLinks}))[0].result}
         catch {throw new Error('请刷新目标网页后，从工具栏打开 BDM')}
       }
-      case 'reset': await chrome.storage.session.clear()
+      case 'reset':
         await chrome.storage.session.set(defaults)
         for (const t of await chrome.tabs.query({})) tabMessage(t.id,{kind:'config',prefs:defaults})
         if(await available()) await relay({cmd:'config',prefs:defaults})

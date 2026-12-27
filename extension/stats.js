@@ -1,43 +1,68 @@
 globalThis.BDM = (() => {
   const css = `
-  .metrics{font:13px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#e7e7e7;text-align:left;font-variant-numeric:tabular-nums}
+  .metrics{container:bdm-stats/inline-size;min-width:0;font:13px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#e7e7e7;text-align:left;font-variant-numeric:tabular-nums}
   .metrics *{box-sizing:border-box}
-  .metrics .file{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:600;color:#fff}
-  .metrics .server{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b6b6b6;margin:1px 0 10px}
-  .metrics .info{display:grid;grid-template-columns:minmax(0,1fr) 35%;gap:16px;align-items:center}
+  .metrics .file,.metrics .server,.metrics dd,.metrics .line span,.metrics .avg,.metrics .bar button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metrics .file{display:block;height:23px;line-height:23px;font-size:15px;font-weight:600;color:#fff;unicode-bidi:plaintext}
+  .metrics .server{font-size:12px;line-height:19px;height:19px;color:#b6b6b6;margin:1px 0 10px}
+  .metrics .info{display:grid;grid-template-columns:minmax(0,1fr) 35%;gap:14px;align-items:center}
   .metrics dl{display:grid;grid-template-columns:76px minmax(0,1fr);margin:0;line-height:22px}
   .metrics dt{color:#b8b8b8}
-  .metrics dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .metrics .graph{align-self:end;color:#bcbcbc;font-size:12px}
-  .metrics .plot{width:100%;height:57px;display:block;border-radius:4px;background:repeating-linear-gradient(0deg,transparent 0 13px,#ffffff0a 13px 14px),repeating-linear-gradient(90deg,#191919 0 22px,#222 22px 23px)}
-  .metrics .scale{display:flex;justify-content:space-between;margin-top:3px}
+  .metrics dd{margin:0}
+  .metrics .graph{min-width:0;align-self:end;color:#bcbcbc;font-size:12px}
+  .metrics .plot{width:100%;height:57px;display:block;border-radius:6px;background:repeating-linear-gradient(0deg,transparent 0 13px,#ffffff0a 13px 14px),repeating-linear-gradient(90deg,#191919 0 22px,#222 22px 23px)}
+  .metrics .scale{display:flex;justify-content:space-between;white-space:nowrap;gap:5px;margin-top:3px}
   .metrics .progress{display:flex;align-items:center;gap:12px;margin:9px 0}
-  .metrics .total{flex:1;height:9px;background:#414141;border-radius:2px;overflow:hidden}
+  .metrics .total{flex:1;height:9px;background:#414141;border-radius:3px;overflow:hidden}
   .metrics .total i{height:100%;display:block;background:#1677E5;border-radius:inherit}
-  .metrics .percent{width:53px;text-align:right;color:#fff}
-  .metrics .bar{display:flex;align-items:center;gap:6px}
-  .metrics .bar button{position:relative;overflow:hidden;cursor:pointer;background:#383838;color:#eee;border:0;border-radius:5px;font:13px/30px "Microsoft YaHei UI",sans-serif;min-width:61px;padding:0 12px}
-  .metrics .bar button:hover{background:#454545}
-  .metrics .bar .toggle{margin-right:auto;display:flex;align-items:center;gap:7px}
+  .metrics .percent{width:53px;text-align:right;color:#fff;white-space:nowrap}
+  .metrics .bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .metrics .bar button{position:relative;cursor:pointer;background:#383838;color:#eee;border:0;border-radius:8px;font:13px/30px "Microsoft YaHei UI",sans-serif;min-width:60px;max-width:100%;height:30px;padding:0 10px}
+  .metrics .bar button:disabled{opacity:.55;cursor:default}
+  .metrics .bar button:hover:not(:disabled){background:#454545}
+  .metrics .bar .toggle{margin-right:auto;display:flex;align-items:center;justify-content:center;gap:7px}
+  .metrics .bar .copy{width:76px}
   .metrics .toggle:after{content:"";width:6px;height:6px;border-left:1px solid;border-top:1px solid;transform:rotate(45deg);margin-top:3px}
   .metrics .toggle[aria-expanded=false]:after{transform:rotate(225deg);margin-top:-3px}
-  .metrics .strip{display:flex;gap:1px;height:7px;margin:14px 0 10px;overflow:hidden;border-radius:1px}
-  .metrics .strip i,.metrics .chunk{flex:1;background:linear-gradient(to right,#ccc var(--v),#ffffff14 var(--v));border-radius:0.5px}
-  .metrics .table{border-radius:5px;max-height:191px;overflow-y:auto;scrollbar-width:thin;background:#202020}
-  .metrics .line{display:grid;grid-template-columns:12% 23% 22% 22% 21%;line-height:20px;font-size:12px}
-  .metrics .line span{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metrics .strip{display:flex;gap:1px;height:7px;margin:14px 0 10px;overflow:hidden;border-radius:2px}
+  .metrics .strip i{flex:1;background:linear-gradient(to right,#ccc var(--v),#ffffff14 var(--v));border-radius:2px}
+  .metrics .table{border-radius:8px;max-height:191px;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable;background:linear-gradient(#343434 26px,#202020 26px)}
+  .metrics .line{display:grid;grid-template-columns:12% 23% 24% 22% 19%;line-height:20px;font-size:12px}
+  .metrics .line span{padding:0 8px}
   .metrics .heading{position:sticky;top:0;color:#d5d5d5;background:#343434;line-height:26px}
   .metrics .lines{padding:2px 0 3px}
-  .metrics .chunk{display:block;align-self:center;height:5px;margin:0 10px 0 8px;border-radius:1px;overflow:hidden;background:#ffffff14}
+  .metrics .chunk{display:block;align-self:center;height:5px;margin:0 10px 0 8px;border-radius:2px;overflow:hidden;background:#ffffff14}
   .metrics .chunk:before{content:"";display:block;height:100%;width:var(--v,0%);border-radius:inherit;background:#ccc}
   .metrics [hidden]{display:none!important}
-  .wave{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;opacity:0}
-  @media(max-width:490px){.metrics .info{grid-template-columns:1fr}.metrics .graph{display:none}.metrics .bar{flex-wrap:wrap}.metrics .line span{padding:0 3px}}
+  button>.wave{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;opacity:0}
+  @container bdm-stats (max-width:445px){
+    .metrics .info{grid-template-columns:minmax(0,1fr)}
+    .metrics .graph{display:none}
+    .metrics dl{grid-template-columns:68px minmax(0,1fr);line-height:21px}
+    .metrics .line{grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr) 19% 49px}
+    .metrics .line span{padding:0 4px}
+    .metrics .chunk{margin:0 7px 0 4px}
+    .metrics .bar:has(.speedBtn){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metrics .bar:has(.speedBtn) button{min-width:0;width:100%;padding:0 5px}
+    .metrics .bar:has(.speedBtn) .toggle{grid-column:1/-1}
+  }
+  @container bdm-stats (max-width:344px){
+    .metrics .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metrics .bar button{width:100%;min-width:0;padding:0 5px}
+    .metrics .line{grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr) 46px}
+    .metrics .line>*:nth-child(4){display:none}
+  }
+  @container bdm-stats (max-width:240px){
+    .metrics .line{grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr)}
+    .metrics .line>*:last-child{display:none}
+    .metrics .bar,.metrics .bar:has(.speedBtn){grid-template-columns:minmax(0,1fr)}
+  }
   `
   const status={queued:'排队中',scheduled:'定时下载',running:'下载中',paused:'已暂停',pausing:'正在暂停',
     failed:'下载失败',saving:'正在保存',complete:'已保存',stopping:'正在清理'}
   const $=(el,s)=>el.querySelector(s)
   const set=(el,text)=>{if(el.textContent!==text)el.textContent=text}
+  const latest=new WeakMap()
   function size(n){
     if(n==null)return '未知'
     let i=0
@@ -55,9 +80,10 @@ globalThis.BDM = (() => {
     if(!g)return
     const w=canvas.width,h=canvas.height
     g.clearRect(0,0,w,h)
-    const step=w/Math.max(1,data.length-1),peak=Math.max(...data,1)*1.1
+    const samples=data.slice(-30)
+    const step=w/29,peak=Math.max(...samples,1)*1.1
     g.beginPath()
-    data.forEach((v,i)=>g.lineTo(i*step,h-3-(h-6)*v/peak))
+    samples.forEach((v,i)=>g.lineTo(w-(samples.length-1-i)*step,h-3-(h-6)*v/peak))
     g.lineWidth=2.5
     g.lineJoin='round'
     g.strokeStyle='#66aaff'
@@ -73,20 +99,29 @@ globalThis.BDM = (() => {
       '<div class="graph"><canvas class="plot" width="360" height="114" aria-label="速度曲线"></canvas>'+
       '<div class="scale"><span>平均速度</span><span class="avg"></span></div></div></div>'+
       '<div class="progress"><div class="total" role="progressbar" aria-label="总进度"><i></i></div><span class="percent"></span></div>'+
-      '<div class="bar"><button class="toggle" aria-expanded="true">连接详情</button></div>'+
+      '<div class="bar"><button type="button" class="toggle" aria-expanded="true">连接详情</button></div>'+
       '<div class="connections"><div class="strip" title="文件各位置的下载进度"></div><div class="table">'+
       '<div class="line heading"><span>连接</span><span>已下载</span><span>速度</span><span>分段进度</span><span>状态</span></div>'+
       '<div class="lines"></div></div></div>'
     const toggle=$(root,'.toggle'),details=$(root,'.connections')
-    toggle.onclick=()=>{details.hidden=!details.hidden;toggle.setAttribute('aria-expanded',String(!details.hidden))}
+    const expand=open=>{
+      details.hidden=!open
+      toggle.setAttribute('aria-expanded',String(open))
+      if(open&&latest.has(root))renderConnections(root,latest.get(root))
+    }
+    // 首次展示时决定是否收起。进度刷新和窗口尺寸变化不覆盖用户的选择。
+    if(matchMedia('(max-width:490px), (max-height:460px)').matches)expand(false)
+    toggle.onclick=()=>expand(details.hidden)
     return root
   }
   function render(root,j){
     const p=j.progress||{}, paused=j.state==='paused',single=p.mode==='single',multi=p.mode==='multi'
-    const write=(key,text)=>set($(root,'.'+key),text)
-    const n=single?1:j.limit
+    const write=(key,text)=>{
+      const el=$(root,'.'+key)
+      set(el,text)
+      if(el.title!==text)el.title=text
+    }
     write('file',j.name)
-    $(root,'.file').title=j.name
     write('server',j.site)
     const detail=p.checking?'正在校验 '+size(p.verified):!single&&!multi?'检查链接':
       (single?'单路下载':'正在接收数据，'+p.active+' 路请求')+(p.retries?'，重试 '+p.retries+' 次':'')
@@ -97,11 +132,18 @@ globalThis.BDM = (() => {
     write('avg',size(p.average||0)+'/s')
     write('eta',paused?'已暂停':p.checking?'校验中':p.total&&p.speed?duration((p.total-p.received)/p.speed):'估算中')
     write('resume',single?'不支持，继续时从头下载':multi?'支持':'检测中')
-    const percent=p.total?(p.received/p.total*100).toFixed(1):null
+    const percent=p.total?Math.min(p.received>=p.total?100:99.9,(p.received||0)/p.total*100).toFixed(1):null
     write('percent',percent==null?'未知':percent+'%')
     $(root,'.total i').style.width=(percent||0)+'%'
     if(percent!=null)$(root,'.total').setAttribute('aria-valuenow',percent)
+    else $(root,'.total').removeAttribute('aria-valuenow')
     plot($(root,'.plot'),j.history)
+    latest.set(root,j)
+    if(!$(root,'.connections').hidden)renderConnections(root,j)
+  }
+  function renderConnections(root,j) {
+    const p=j.progress||{},paused=j.state==='paused'
+    const n=p.mode==='single'?1:j.limit
     const strip=$(root,'.strip'),map=p.map||[]
     if(strip.children.length!==map.length)strip.replaceChildren(...map.map(()=>document.createElement('i')))
     map.forEach((v,i)=>strip.children[i].style.setProperty('--v',v+'%'))

@@ -26,8 +26,8 @@
 'use strict'
 if (window.top !== window.self) return
 const version = "0.0.1"
-const panelHTML = "\n<main>\n  <header><h1>BDM 下载管理</h1><button id=\"close\" title=\"关闭\" aria-label=\"关闭\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\"><path d=\"m2 2 14 14M2 16 16 2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></button></header>\n  <div id=\"scroll\">\n    <p id=\"message\" role=\"alert\" hidden></p>\n    <section id=\"home\">\n      <div id=\"filters\" hidden>\n        <input id=\"search\" type=\"search\" placeholder=\"搜索文件或来源\">\n        <select id=\"state\" aria-label=\"状态\"><option value=\"\">全部状态</option><option value=\"running\">下载中</option><option value=\"waiting\">等待中</option><option value=\"paused\">已暂停</option><option value=\"failed\">失败</option><option value=\"complete\">已完成</option></select>\n        <select id=\"category\" aria-label=\"分类\"><option value=\"\">全部类型</option><option>压缩包</option><option>程序</option><option>文档</option><option>视频</option><option>音频</option><option>图片</option><option>其他</option></select>\n      </div>\n      <div id=\"tasks\"></div>\n      <p id=\"none\" hidden>没有符合条件的任务</p>\n      <div id=\"bulk\" hidden>\n        <button id=\"pauseAll\">全部暂停</button><button id=\"resumeAll\">全部继续</button><button id=\"saveList\" title=\"导出原始链接，可能包含私人访问参数\">导出链接</button><button id=\"clear\">清除已完成</button>\n      </div>\n    </section>\n    <section id=\"add\" hidden>\n      <form>\n        <textarea id=\"urls\" rows=\"3\" placeholder=\"粘贴文件链接，每行一个\" aria-label=\"下载链接\" spellcheck=\"false\" required></textarea>\n        <div class=\"tools\">\n          <button type=\"button\" id=\"grab\">当前页面</button><button type=\"button\" id=\"import\">导入文本</button><button type=\"button\" id=\"zip\">查看 ZIP</button>\n          <input id=\"textfile\" type=\"file\" accept=\".txt,.lst,.csv\" hidden>\n        </div>\n        <div id=\"picker\" hidden>\n          <div class=\"tools\"><input type=\"search\" id=\"find\" placeholder=\"搜索\"><select id=\"kind\" aria-label=\"链接类型\"><option value=\"\">全部</option><option>文件</option><option>视频</option><option>音频</option><option>图片</option><option>网页</option></select>\n            <button type=\"button\" id=\"selectAll\">全选</button><button type=\"button\" id=\"pick\">添加</button><button type=\"button\" id=\"dismiss\">关闭</button></div>\n          <div id=\"choices\"></div>\n        </div>\n        <details id=\"options\">\n          <summary>下载选项</summary>\n          <label>文件名<input id=\"filename\" type=\"text\" placeholder=\"使用原文件名\" maxlength=\"180\"></label>\n          <label>下载子目录<input id=\"subdir\" type=\"text\" placeholder=\"跟随设置\" maxlength=\"60\"></label>\n          <label>单任务限速<input id=\"rate\" type=\"number\" min=\"0\" max=\"1048576\" placeholder=\"默认值，单位 KB/s\"></label>\n          <label>SHA256<input id=\"hash\" type=\"text\" placeholder=\"可选，仅限单个文件\" spellcheck=\"false\"></label>\n          <p>批量编号可写为 file[001-010].zip</p>\n        </details>\n        <div class=\"start\"><select id=\"when\" aria-label=\"启动方式\"><option value=\"now\">立即开始</option><option value=\"hold\">暂不开始</option><option value=\"timer\">定时开始</option></select>\n          <input type=\"datetime-local\" id=\"date\" hidden><button type=\"submit\" class=\"primary\">下载</button>\n        </div>\n      </form>\n    </section>\n    <section id=\"prefs\" hidden>\n      <div class=\"identity\">\n        <img src=\"data:image/png;base64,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\" alt=\"\" width=\"42\" height=\"42\"><div><strong>BDM 设置</strong><small id=\"version\"></small><p>Browser Download Manager</p></div>\n        <label class=\"master\" title=\"自动接管下载链接，关闭后仍可手动下载\">启用<input type=\"checkbox\" id=\"auto\" role=\"switch\" aria-label=\"启用自动接管\"></label>\n      </div>\n      <nav><button data-group=\"general\">接管</button><button data-group=\"network\">连接</button><button data-group=\"limits\">限速</button><button data-group=\"files\">保存</button></nav>\n      <div class=\"group\" id=\"general\">\n        <label>网页悬浮进度<input type=\"checkbox\" role=\"switch\" id=\"floating\"></label>\n        <label class=\"stack\">额外接管的后缀<input id=\"types\" placeholder=\"例如 pdf mp4 jpg\"></label>\n        <label class=\"stack\">不接管的网站<input id=\"skip\" placeholder=\"域名用空格分隔\"></label>\n      </div>\n      <div id=\"network\" hidden>\n        <div class=\"group\">\n        <label class=\"slider\">单文件线程上限<output for=\"limit\"></output><input id=\"limit\" type=\"range\" min=\"1\" max=\"32\"></label>\n        <label class=\"slider\">同时下载文件数<output for=\"simultaneous\"></output><input id=\"simultaneous\" type=\"range\" min=\"1\" max=\"6\"></label>\n        <label class=\"slider\">单站任务上限<output for=\"perSite\"></output><input id=\"perSite\" type=\"range\" min=\"1\" max=\"6\"></label>\n        <label class=\"slider\">每段重试次数<output for=\"maxRetries\"></output><input id=\"maxRetries\" type=\"range\" min=\"0\" max=\"8\"></label>\n        </div>\n        <p class=\"hint\">刻度表示默认值，高亮区间表示调整幅度。</p>\n      </div>\n      <div id=\"limits\" hidden>\n        <div class=\"group caps\">\n          <label>总限速<span><input id=\"globalLimit\" type=\"number\" min=\"0\" max=\"1048576\">KB/s</span></label>\n          <label>新任务限速<span><input id=\"speedLimit\" type=\"number\" min=\"0\" max=\"1048576\">KB/s</span></label>\n        </div>\n        <p class=\"hint\">总限速立即生效，由所有下载任务共享。<br>新任务限速按文件计算。填 0 表示不限速。</p>\n      </div>\n      <div class=\"group\" id=\"files\" hidden>\n        <label>每次询问保存位置<input type=\"checkbox\" role=\"switch\" id=\"saveAs\"></label>\n        <label>按文件类型分目录<input type=\"checkbox\" role=\"switch\" id=\"sortFiles\"></label>\n        <label class=\"stack\">默认下载子目录<input id=\"folder\" maxlength=\"60\" placeholder=\"留空使用浏览器默认目录\"></label>\n        <p id=\"space\"></p>\n      </div>\n      <div class=\"prefs-actions\"><button id=\"reset\" title=\"重启浏览器后也会恢复默认值\">恢复默认</button><button id=\"back\">返回</button></div>\n    </section>\n  </div>\n  <footer><button id=\"homeBtn\">任务</button><button id=\"addBtn\">新建下载</button><button id=\"library\">下载记录</button><button id=\"expand\">独立窗口</button><button id=\"settings\">设置</button></footer>\n</main>\n<template id=\"task\">\n  <article>\n    <div class=\"brief\"><b></b><span></span></div>\n    <div class=\"error\" hidden></div>\n    <div class=\"actions\">\n      <button class=\"cmd\"></button><button class=\"front\">优先下载</button><button class=\"native\">浏览器下载</button>\n      <button class=\"speedBtn\">限速</button><button class=\"copy\">复制链接</button><button class=\"cancel\"></button>\n    </div>\n    <div class=\"limitBox\" hidden><label>限速 KB/s<input type=\"number\" min=\"0\" max=\"1048576\" title=\"0 表示不限速\"></label><button>应用</button></div>\n    <div class=\"confirm\" hidden><span>取消下载并清理临时文件？</span><button>保留</button><button class=\"danger\">取消下载</button></div>\n  </article>\n</template>\n"
-const panelCSS = "*{box-sizing:border-box}\n.panel{--accent:#1677E5;--tone:#75b6ff;--surface:#232323;--muted:#a4a4a4;--divider:#363636;background:#101010;color:#eee;color-scheme:dark;font:14px/1.55 \"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif}\nbody,h1,p{margin:0}\nmain{background:#191919;max-width:640px;margin:6vh auto;border-radius:10px;box-shadow:0 18px 60px #0005}\n.popup,.popup body{width:var(--task-width,586px)}\n.popup main:has(#home:not([hidden])) #scroll{max-height:var(--task-height,492px)}\n.popup main{margin:0;border-radius:0}\n.popup:has(#add:not([hidden])),.popup:has(#add:not([hidden])) body{width:424px}\n.popup #scroll{overflow-y:auto;max-height:492px;scrollbar-width:thin}\n[hidden]{display:none!important}\nheader{position:relative;border-bottom:1px solid #ffffff1c}\nh1{font-size:18px;line-height:46px;text-align:center;font-weight:400}\n#close{position:absolute;right:6px;top:6px;height:34px;width:34px;display:grid;place-items:center;color:white;padding:0}\nbutton,input,textarea,select{color:inherit;font:inherit;font-size:13px;outline-offset:2px;accent-color:var(--accent)}\nbutton,summary,a,select,input[type=range],input[type=checkbox]{cursor:pointer}\nbutton{position:relative;overflow:hidden;background:none;color:#ccc;border:none;border-radius:3px;line-height:30px;padding:0 10px}\nbutton:hover:not(:disabled),button.active{background:#ffffff14;color:#fff}\nbutton:disabled{opacity:.5;cursor:default}\ninput,textarea,select{border:1px solid #ffffff24;background:#222;padding:6px 9px;border-radius:4px;min-width:0}\ninput:focus,select:focus,textarea:focus{outline:1px solid var(--accent)}\ntextarea{width:100%;resize:vertical;min-height:64px;max-height:175px;display:block;line-height:1.7;overflow-wrap:anywhere}\np{font-size:12px;color:#aaa}\nfooter,.tools,.actions,#filters,#bulk,.start,.identity,.brief,.limitBox,.confirm{display:flex;align-items:center;gap:6px}\nfooter{padding:7px 13px;border-top:1px solid #ffffff1c;justify-content:center}\nfooter button{flex:1;padding:0 3px;border-radius:6px}\nfooter button.active{color:var(--tone);background:#1677e514}\n#message{color:white;font-size:13px;padding:10px 18px;background:#444;overflow-wrap:anywhere}\n#add{padding:19px 22px}\n.tools{margin:6px -6px;gap:2px}\n.tools input{flex:1}\n#picker,.group,details[open]{margin:12px 0;background:#303030;padding:11px 15px;border-radius:8px}\n#choices{max-height:180px;overflow:auto;scrollbar-width:thin}\n#choices label,#choices button{font-size:12px;display:flex;width:100%;align-items:center;justify-content:flex-start;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}\n#choices span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}\n#choices button:hover{background:#444}\nlabel{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;min-height:35px}\nlabel input[type=text],label input[type=number]{width:73%}\nsummary{font-size:13px;color:#c9c9c9;line-height:29px}\ndetails p{padding-top:5px}\n.start{margin-top:16px}\n.start input{max-width:200px}\n.primary{background:var(--accent);color:#fff;font-size:14px;padding:1px 28px;margin-left:auto;border-radius:4px}\n.primary:hover:not(:disabled){background:#1267c8;color:white}\n\nmain:has(#prefs:not([hidden])){width:360px;max-width:100%}\n.popup:has(#prefs:not([hidden])),.popup:has(#prefs:not([hidden])) body{width:360px}\nmain:has(#prefs:not([hidden]))>header,main:has(#prefs:not([hidden]))>footer{display:none}\n.popup main:has(#prefs:not([hidden])) #scroll{max-height:596px}\n#prefs{padding:18px 18px 0;line-height:normal}\n.identity{gap:11px;margin-bottom:14px}\n.identity div{flex:1}\n.identity strong{font-size:17px;letter-spacing:.2px;color:#fafafa}\n.identity small{font-size:11px;color:var(--muted);margin-left:7px}\n.identity p{font-size:11px;color:var(--muted);margin-top:3px}\n.master{font-size:12px;color:#c7c7c7;gap:8px;cursor:pointer}\n#prefs nav{display:flex;gap:3px;padding:3px;background:var(--surface);border-radius:8px;margin-bottom:14px}\nnav button{flex:1;border-radius:5px;color:var(--muted);font-size:12px;transition:color .16s,background .16s}\nnav button.active{background:#393939;font-weight:600;color:#fafafa;box-shadow:0 1px 2px #0002}\ninput[role=switch]{appearance:none;cursor:pointer;background:#474747;width:42px;height:24px;margin:0;padding:3px;border:none;border-radius:12px;transition:background .16s}\ninput[role=switch]:before{content:\"\";display:block;border-radius:50%;background:white;width:18px;height:18px;transition:transform .16s}\ninput[role=switch]:checked{background:var(--accent)}\ninput[role=switch]:checked:before{transform:translateX(18px)}\n.group{border-radius:8px;background:var(--surface);padding:0;margin:0;color:#d2d2d2}\n.group label{padding:11px 16px 12px;min-height:47px}\n.group label+label{border-top:1px solid var(--divider)}\n.group .slider{display:grid;grid-template-columns:1fr auto;grid-template-rows:24px 18px;gap:5px}\n.group .rail{grid-column:1/-1}\n.stack{flex-wrap:wrap}\n.stack input,.slider input{width:100%}\n.group input:not([type=checkbox],[type=range]){background:#191919;color:#e5e5e5;border:1px solid #393939;border-radius:5px}\n.group input:not([type=checkbox],[type=range]):focus{outline:1px solid var(--accent)}\n.caps{margin-top:14px}\n.caps span{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}\n.caps label{padding:7px 16px;min-height:43px}\n.caps input[type=number]{width:80px;padding:4px 6px;text-align:right;appearance:textfield}\n.caps input::-webkit-inner-spin-button{appearance:none}\n.hint,#space{padding:8px 3px 0;color:var(--muted);font-size:11px;line-height:17px}\n#space{padding:0 16px 14px}\n.prefs-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0 14px;position:sticky;bottom:0;background:#191919;z-index:2}\n.prefs-actions button{background:#292929;color:#ccc;border-radius:6px;line-height:34px}\n.prefs-actions button:hover{background:#353535}\n.prefs-actions #back{color:var(--tone);background:#1677e51c}\n.prefs-actions #back:hover{background:#1677e530}\n@media(prefers-reduced-motion:reduce){*,*:before{transition:none!important}}\n.rail{position:relative;width:100%;height:18px;isolation:isolate}\n.rail:before,.rail:after,.rail i{position:absolute;content:\"\";border-radius:2px;pointer-events:none}\n.rail:before{inset:7px 0;background:#414141}\n.rail:after{width:2px;height:10px;top:4px;left:calc(6px + (100% - 14px) * var(--origin));background:#898989}\n.rail i{top:7px;height:4px;background:var(--accent);left:calc(7px + (100% - 14px) * var(--left));right:calc(7px + (100% - 14px) * var(--right))}\n.rail input{appearance:none;position:absolute;inset:0;z-index:1;height:18px;margin:0;padding:0;border:0;background:transparent;outline:none}\n.rail input::-webkit-slider-runnable-track{height:18px;background:transparent}\n.rail input::-webkit-slider-thumb{appearance:none;background:#fff;width:14px;height:14px;margin-top:2px;border-radius:50%;box-shadow:0 0 0 1px #0002,0 1px 3px #0005}\n.rail input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--accent)}\noutput{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}\n.changed output{font-weight:600;color:var(--tone)}\n#filters{padding:12px 19px 0}\n#filters input{flex:1}\narticle{padding:15px 20px 16px}\narticle+article{border-top:1px solid #ffffff17}\narticle .metrics .mode{white-space:pre}\n.brief{padding:0 6px}\n.brief b{font-weight:400;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.brief span{color:#bbb;font-size:13px}\n.actions,.confirm,.limitBox{justify-content:flex-end;margin-top:8px}\n.actions button{color:#d9d9d9}\n.actions button:first-child{color:#fff}\n.limitBox input{max-width:98px}\n.confirm span{margin-right:auto;font-size:13px}\n.error{color:#ddd;font-size:13px;background:#3a3a3a;margin-top:7px;padding:7px}\n#bulk{padding:5px 12px;border-top:1px solid #ffffff1a;justify-content:center}\n#none{text-align:center;padding:21px}\n@media(max-width:500px){article{padding:14px 10px}.actions,#bulk,.start{flex-wrap:wrap}}\n.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0004;z-index:2147483647;padding:10px}\n.panel main{width:min(586px,100%);margin:0;max-height:100%;display:flex;flex-direction:column;overflow:hidden}\n.panel main:has(#add:not([hidden])){width:min(424px,100%)}\n.panel #scroll{overflow:auto;overscroll-behavior:contain;max-height:68vh;scrollbar-width:thin}\n.panel header,.panel footer{flex:none}\n.panel #library,.panel #expand,.panel [data-group=files],.panel #files,.panel label:has(#subdir),.panel [data-state=complete] .cmd{display:none}\n@media(max-width:480px){.panel .identity{gap:6px}.panel .identity img{width:32px;height:32px}.panel .identity p{display:none}.panel .tools{flex-wrap:wrap}}"
+const panelHTML = "\n<main id=\"manager\">\n  <header>\n    <div class=\"brand\"><img src=\"data:image/png;base64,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\" width=\"28\" height=\"28\" alt=\"\">BDM</div>\n    <nav aria-label=\"下载管理\">\n      <button id=\"addBtn\" aria-controls=\"add\" aria-pressed=\"true\">新建下载</button>\n      <button id=\"homeBtn\" aria-controls=\"home\" aria-pressed=\"false\">任务</button>\n    </nav>\n    <div class=\"utilities\">\n      <button id=\"library\" class=\"icon\" aria-label=\"下载记录\" title=\"下载记录\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11a8.6 8.6 0 1 1 .9 5M3.5 5.8V11h5.2M12 7.5V12l3 2\"/></svg></button>\n      <button id=\"expand\" class=\"icon\" aria-label=\"独立窗口\" title=\"独立窗口\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 4h7v7m0-7L10 14m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4\"/></svg></button>\n      <button id=\"settings\" class=\"icon\" aria-label=\"设置\" title=\"设置\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 2.9h4l.65 2.35 2.1 1.22 2.35-.57 2 3.4-1.7 1.8v2.1l1.7 1.75-2 3.4-2.35-.59-2.1 1.22L14 21.3h-4l-.65-2.32-2.1-1.22-2.35.59-2-3.4 1.7-1.75v-2.1L2.9 9.3l2-3.4 2.35.57 2.1-1.22L10 2.9zM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0\"/></svg></button>\n      <button id=\"close\" class=\"icon\" aria-label=\"关闭\" title=\"关闭\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button>\n    </div>\n  </header>\n  <div id=\"scroll\">\n    <section id=\"home\" hidden>\n      <div id=\"filters\" hidden>\n        <label class=\"search\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5 21 21\"/></svg><input id=\"search\" type=\"search\" placeholder=\"搜索文件或来源\" aria-label=\"搜索文件或来源\"></label>\n        <select id=\"state\" aria-label=\"状态\"><option value=\"\">全部状态</option><option value=\"running\">下载中</option><option value=\"waiting\">等待中</option><option value=\"paused\">已暂停</option><option value=\"failed\">失败</option><option value=\"complete\">已完成</option></select>\n        <select id=\"category\" aria-label=\"分类\"><option value=\"\">全部类型</option><option>压缩包</option><option>程序</option><option>文档</option><option>视频</option><option>音频</option><option>图片</option><option>其他</option></select>\n      </div>\n      <div class=\"scrollable\" id=\"taskList\">\n        <div id=\"tasks\"></div>\n        <p id=\"none\" hidden>暂无任务</p>\n      </div>\n      <div id=\"bulk\" hidden>\n        <button id=\"pauseAll\">全部暂停</button><button id=\"resumeAll\">全部继续</button>\n        <button id=\"saveList\" title=\"导出原始链接，可能包含私人访问参数\">导出链接</button><button id=\"clear\">清除已完成</button>\n      </div>\n    </section>\n    <section id=\"add\">\n      <form autocomplete=\"off\">\n        <div class=\"form-page\">\n        <div class=\"scrollable\" id=\"formFields\">\n          <label class=\"field urls\">\n            <textarea id=\"urls\" rows=\"4\" placeholder=\"每行一个链接\" spellcheck=\"false\" required></textarea>\n            <span>下载链接</span>\n          </label>\n          <div class=\"tools\">\n            <button type=\"button\" id=\"grab\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-3M3 12h18\"/></svg>当前页面</button>\n            <button type=\"button\" id=\"import\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-6-6zm0 0v6h6m-7 9v-6m-3 3 3-3 3 3\"/></svg>导入文本</button>\n            <button type=\"button\" id=\"zip\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4h18v5H3zM5 9v11h14V9m-9 4h4\"/></svg>查看 ZIP</button>\n            <input id=\"textfile\" type=\"file\" accept=\".txt,.lst,.csv\" hidden>\n          </div>\n        </div>\n          <label class=\"field name\"><input id=\"filename\" type=\"text\" maxlength=\"180\" placeholder=\"默认使用原文件名\"><span>文件名</span></label>\n          <details id=\"options\">\n            <summary>下载选项<svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></summary>\n            <div class=\"option-fields scrollable\">\n              <label class=\"field\"><input id=\"subdir\" type=\"text\" maxlength=\"60\" placeholder=\"跟随设置\"><span>下载子目录</span></label>\n              <label class=\"field\"><input id=\"rate\" type=\"number\" min=\"0\" max=\"1048576\" placeholder=\"0 表示不限速\"><span>单任务限速</span><small>KB/s</small></label>\n              <label class=\"field\"><input id=\"hash\" type=\"text\" spellcheck=\"false\" placeholder=\"仅限单个文件\"><span>SHA256 校验值</span></label>\n            </div>\n          </details>\n        </div>\n        <div class=\"start\">\n          <select id=\"when\" aria-label=\"启动方式\"><option value=\"now\">立即开始</option><option value=\"hold\">暂不开始</option><option value=\"timer\">定时开始</option></select>\n          <input type=\"datetime-local\" id=\"date\" aria-label=\"开始时间\" hidden>\n          <button type=\"submit\" class=\"primary\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m-5-5 5 5 5-5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2\"/></svg>下载</button>\n        </div>\n      </form>\n    </section>\n    <section id=\"picker\" hidden>\n      <div class=\"tools\">\n        <button id=\"dismiss\" class=\"icon\" aria-label=\"返回\" title=\"返回\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12H4m7-7-7 7 7 7\"/></svg></button>\n        <label class=\"search\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5 21 21\"/></svg><input type=\"search\" id=\"find\" placeholder=\"搜索链接\" aria-label=\"搜索\"></label>\n        <select id=\"kind\" aria-label=\"链接类型\"><option value=\"\">全部</option><option>文件</option><option>视频</option><option>音频</option><option>图片</option><option>网页</option></select>\n      </div>\n      <div class=\"scrollable\" id=\"choices\"></div>\n      <div class=\"pick-bar\"><button id=\"selectAll\">全选</button><span id=\"count\"></span><button id=\"pick\" class=\"primary\">添加</button></div>\n    </section>\n  </div>\n  <p id=\"message\" class=\"toast\" role=\"alert\" hidden></p>\n</main>\n<template id=\"task\">\n  <article>\n    <div class=\"brief\"><b></b><span></span></div>\n    <div class=\"meter\"><i></i></div>\n    <div class=\"transfer\"><span></span><span></span></div>\n    <div class=\"error\" hidden></div>\n    <div class=\"actions\">\n      <button class=\"details\" aria-expanded=\"false\">详情<svg aria-hidden=\"true\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m6 9 6 6 6-6\"/></svg></button>\n      <button class=\"cmd\"></button><button class=\"front\">优先下载</button><button class=\"native\">浏览器下载</button>\n      <button class=\"speedBtn\">限速</button><button class=\"copy\">复制链接</button><button class=\"cancel\"></button>\n    </div>\n    <div class=\"limitBox\" hidden><label class=\"field\"><input type=\"number\" min=\"0\" max=\"1048576\" required placeholder=\"0 表示不限速\"><span>限速</span><small>KB/s</small></label><button class=\"primary\">应用</button></div>\n    <div class=\"confirm\" hidden><span>取消下载并清理临时文件？</span><button>保留</button><button class=\"danger\">取消下载</button></div>\n  </article>\n</template>\n\n<section id=\"prefs\" aria-label=\"BDM 设置\">\n  <div class=\"settings-layout\">\n    <div class=\"identity\"><img src=\"data:image/png;base64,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\" width=\"34\" height=\"34\" alt=\"\"><strong>BDM 设置</strong><small id=\"version\"></small></div>\n    <button id=\"back\" class=\"icon\" title=\"关闭设置\" aria-label=\"关闭设置\"><svg aria-hidden=\"true\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button>\n    <nav aria-label=\"设置分类\">\n      <button data-group=\"general\" aria-controls=\"general\" aria-pressed=\"true\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4l14 6-6 2-2 7zM14 14l5 5\"/></svg>下载接管</button>\n      <button data-group=\"network\" aria-controls=\"network\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4v16m7-16v16m7-16v16M3 9h4m3 6h4m3-7h4\"/></svg>连接</button>\n      <button data-group=\"limits\" aria-controls=\"limits\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 18a9.5 9.5 0 1 1 16 0H4zm8-4 4-6m-4 6h.01\"/></svg>限速</button>\n      <button data-group=\"files\" aria-controls=\"files\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 3h18\"/></svg>保存</button>\n    </nav>\n    <button id=\"reset\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6\"/></svg>恢复默认</button>\n    <div class=\"settings-body\">\n      <section id=\"general\">\n        <h1>下载接管</h1>\n        <div class=\"group\">\n          <label class=\"switch-row\"><span>启用<small>自动接管文件链接</small></span><input type=\"checkbox\" id=\"auto\" role=\"switch\" aria-label=\"启用\"></label>\n          <label class=\"switch-row\"><span>网页悬浮进度<small>在网页右下角显示下载进度</small></span><input type=\"checkbox\" id=\"floating\" role=\"switch\" aria-label=\"网页悬浮进度\"></label>\n        </div>\n        <h2>接管规则</h2>\n        <label class=\"field\"><input id=\"types\" type=\"text\" maxlength=\"1200\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"例如 pdf mp4 jpg\"><span>额外接管的文件后缀</span></label>\n        <label class=\"field\"><input id=\"skip\" type=\"text\" maxlength=\"1200\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"例如 example.com\"><span>不接管的网站</span></label>\n        <p>多项用空格分隔</p>\n      </section>\n      <section id=\"network\" hidden>\n        <h1>连接</h1>\n        <div class=\"group\">\n          <label class=\"slider\"><span>单文件线程上限</span><output for=\"limit\"></output><span class=\"rail\"><i></i><input id=\"limit\" aria-label=\"单文件线程上限\" type=\"range\" min=\"1\" max=\"32\"></span></label>\n          <label class=\"slider\"><span>同时下载文件数</span><output for=\"simultaneous\"></output><span class=\"rail\"><i></i><input id=\"simultaneous\" aria-label=\"同时下载文件数\" type=\"range\" min=\"1\" max=\"6\"></span></label>\n          <label class=\"slider\"><span>单站任务上限</span><output for=\"perSite\"></output><span class=\"rail\"><i></i><input id=\"perSite\" aria-label=\"单站任务上限\" type=\"range\" min=\"1\" max=\"6\"></span></label>\n          <label class=\"slider\"><span>每段重试次数</span><output for=\"maxRetries\"></output><span class=\"rail\"><i></i><input id=\"maxRetries\" aria-label=\"每段重试次数\" type=\"range\" min=\"0\" max=\"8\"></span></label>\n        </div>\n        <p>刻度表示默认值</p>\n      </section>\n      <section id=\"limits\" hidden>\n        <h1>限速</h1>\n        <label class=\"field\"><input id=\"globalLimit\" type=\"number\" min=\"0\" max=\"1048576\" required placeholder=\"0\"><span>总限速</span><small>KB/s</small></label>\n        <label class=\"field\"><input id=\"speedLimit\" type=\"number\" min=\"0\" max=\"1048576\" required placeholder=\"0\"><span>新任务限速</span><small>KB/s</small></label>\n        <p>总限速由运行中的任务共享，填 0 不限速</p>\n      </section>\n      <section id=\"files\" hidden>\n        <h1>保存</h1>\n        <div class=\"group\">\n          <label class=\"switch-row\"><span>每次询问保存位置</span><input type=\"checkbox\" id=\"saveAs\" role=\"switch\" aria-label=\"每次询问保存位置\"></label>\n          <label class=\"switch-row\"><span>按文件类型分目录</span><input type=\"checkbox\" id=\"sortFiles\" role=\"switch\" aria-label=\"按文件类型分目录\"></label>\n        </div>\n        <h2>下载位置</h2>\n        <label class=\"field\"><input id=\"folder\" type=\"text\" maxlength=\"60\" autocomplete=\"off\" placeholder=\"留空使用浏览器默认目录\"><span>默认下载子目录</span></label>\n        <p id=\"space\"></p>\n      </section>\n    </div>\n    <p id=\"notice\" role=\"status\" class=\"toast\" hidden></p>\n  </div>\n</section>\n"
+const panelCSS = ".panel{\n  --accent:#1677e5;--tone:#82bcff;--surface:#222;--input:#292929;\n  --ink:#f2f2f2;--muted:#aaa;--subtle:#919191;--divider:#ffffff12;\n  --hover:#ffffff0e;--chosen:#1677e523;\n  color:var(--ink);background:#161616;color-scheme:dark;\n  font:14px/1.5 \"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif;\n  text-align:left;direction:ltr;letter-spacing:normal;user-select:none\n}\n*,*::before,*::after{box-sizing:border-box}\nbody,p,h1,h2,button,input,textarea,select{margin:0}\nbody{font:inherit}\nbutton>.wave{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;opacity:0}\n[hidden]{display:none!important}\nbutton,input,select,textarea{font:inherit;color:inherit;min-width:0;border:none;outline-offset:3px;accent-color:var(--accent)}\nbutton,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}\nbutton,select{transition:background-color .14s,color .14s}\nbutton{background:transparent;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;overflow:hidden;height:36px;padding:0 12px;border-radius:9px;color:#d0d0d0;white-space:nowrap;flex:none}\nbutton:hover:not(:disabled),select:hover{color:#fff;background-color:var(--hover)}\nbutton:active:not(:disabled){background-color:#ffffff18}\nbutton:disabled{cursor:default;opacity:.45}\nbutton:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--tone)}\nbutton.icon{width:36px;padding:0}\nsvg{display:block;flex:none;pointer-events:none}\nbutton.primary{background:var(--accent);color:#fff;font-weight:500;padding:0 20px}\nbutton.primary:hover:not(:disabled){background:#2584ee}\nbutton.primary:active:not(:disabled){background:#146bd0}\nbutton.primary:disabled{background:#383838;color:#aaa;opacity:1}\nselect{padding:0 12px;height:38px;background-color:var(--input);border-radius:9px}\n.field{\n  --pad:16px;--height:56px;display:flex;align-items:center;position:relative;\n  background:var(--input);min-height:var(--height);min-width:0;border-radius:12px;\n  padding-inline:var(--pad);cursor:text;transition:background-color .16s\n}\n.field:hover{background:#2e2e2e}\n.field:focus-within{background:#213349}\n.field input,.field textarea{\n  flex:1;background:transparent;min-width:0;width:100%;height:var(--height);padding:21px 0 5px;\n  caret-color:var(--tone);color:var(--ink);line-height:22px;outline:none;border-radius:0;user-select:text\n}\n.field input[type=number]{appearance:textfield}\n.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{appearance:none}\n.field :is(input,textarea)::placeholder{color:var(--subtle);opacity:0}\n.field :is(input,textarea):focus::placeholder{opacity:1;transition:opacity .08s .1s}\n.field>span{\n  position:absolute;left:var(--pad);right:var(--pad);top:calc((var(--height) - 22px)/2);\n  line-height:22px;transform-origin:top left;color:#bcbcbc;pointer-events:none;\n  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:transform .15s,color .15s\n}\n.field :is(input,textarea):is(:focus,:not(:placeholder-shown))~span{transform:translateY(calc(16px - var(--height)/2)) scale(.83);right:0}\n.field:focus-within>span{color:var(--tone)}\n.field small{margin-left:10px;font-size:13px;color:var(--muted)}\n.field:has(:user-invalid){background:#402b2b}\n.field:has(:user-invalid)>span{color:#ffafab}\n.toast{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;\n  max-width:calc(100% - 40px);padding:10px 17px;border-radius:10px;background:#414141;\n  color:#fff;font-size:13px;line-height:20px;overflow-wrap:anywhere;box-shadow:0 4px 20px #0003;pointer-events:none}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after,*::placeholder{transition:none!important;animation:none!important}}\nbody{min-height:100dvh;display:grid;place-items:center;padding:20px}\n#manager{\n  --gutter:22px;position:relative;display:flex;flex-direction:column;overflow:hidden;\n  width:min(620px,calc(100vw - 40px));height:min(552px,calc(100dvh - 40px));min-height:240px;\n  background:#1b1b1b;border-radius:14px;box-shadow:0 16px 54px #0003;\n  container:bdm-panel/size\n}\n.popup,.popup body{width:556px;height:496px;min-height:0;padding:0;overflow:hidden}\n.popup #manager{width:100%;height:100%;border-radius:0;box-shadow:none}\n#manager header,.brand,.utilities,#manager nav,.tools,.start,#filters,.search,#bulk,.pick-bar,.brief,.actions,.limitBox,.confirm{\n  display:flex;align-items:center;gap:8px\n}\n#manager header{padding:0 14px 0 var(--gutter);height:64px;border-bottom:1px solid var(--divider);gap:26px;flex:none}\n.brand{font-size:17px;letter-spacing:.2px;font-weight:650;color:#f4f4f4}\n#manager nav{height:100%;gap:4px}\n#manager nav button{height:100%;padding:0 11px;background:transparent;color:var(--muted);border-radius:0;position:relative}\n#manager nav button:focus-visible{outline-offset:-3px}\n#manager nav button:hover{color:white}\n#manager nav button[aria-pressed=true]{color:var(--tone);font-weight:600}\n#manager nav button[aria-pressed=true]::after{content:\"\";position:absolute;left:10px;right:10px;bottom:0;height:3px;background:var(--accent);border-radius:3px 3px 0 0}\n.utilities{margin-left:auto;gap:1px}\n.utilities button{color:#bbb}\n#scroll,#home,#add,#picker,#manager form{display:flex;flex-direction:column;flex:1;min-height:0}\n#scroll{position:relative}\n#manager .scrollable{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#505050 transparent;overflow-anchor:none}\n.form-page{display:flex;flex:1;flex-direction:column;position:relative;min-height:0}\n#formFields{padding:22px var(--gutter) 0}\n#manager .name{flex:none;margin:0 var(--gutter) 12px}\n#manager .field{--height:52px;--pad:14px;--input:#292929}\n#manager .urls{height:clamp(108px,calc(100cqh - 332px),220px);align-items:stretch;padding:27px 8px 10px 14px}\n#manager .urls textarea{height:100%;padding:0 6px 0 0;resize:none;scrollbar-width:thin;overflow-wrap:anywhere;line-height:22px}\n.urls textarea:not(:focus):placeholder-shown~span{color:#ccc}\n#manager .tools{gap:4px}\n#formFields .tools{margin:7px -9px 16px}\n#manager .tools button{font-size:13px;padding:0 9px;color:#cecece}\n#manager .tools button:hover{background:var(--hover);color:#fff}\n#options{padding:0 var(--gutter) 12px}\n#options summary{display:flex;align-items:center;justify-content:space-between;list-style:none;height:40px;padding:0 4px;color:#bbb;font-size:13px}\n#options summary:hover{color:white}\n#options:not([open]) svg{transform:rotate(180deg)}\n#options[open] summary{color:var(--tone)}\n.option-fields{position:absolute;inset:0 0 116px;display:grid;align-content:start;gap:12px;padding:22px var(--gutter) 14px}\n.form-page:has(#options[open]) #formFields{visibility:hidden}\n.start,.pick-bar,#bulk{padding:14px var(--gutter);flex:none;border-top:1px solid var(--divider)}\n.start .primary,.pick-bar .primary{height:38px;min-width:96px;margin-left:auto}\n#when{background:var(--input);font-size:13px}\n#date{padding:8px 10px;border-radius:9px;background:var(--input);font-size:13px;min-width:0}\n#message.toast{bottom:76px}\n#manager:has(#home:not([hidden])) #message{bottom:auto;top:66px}\n#filters,#picker .tools{gap:10px;padding:16px var(--gutter) 13px;flex:none}\n#filters select,#picker select{font-size:13px;min-width:98px}\n.search{display:flex;min-width:0;flex:1;height:38px;padding:0 12px;border-radius:10px;background:var(--input);color:var(--muted);cursor:text}\n.search:focus-within{background:#213349;color:var(--tone)}\n.search input{flex:1;outline:none;padding:0;background:transparent;color:var(--ink);font-size:13px;user-select:text}\n.search input::placeholder{color:var(--muted)}\n#choices{padding:0 calc(var(--gutter) - 8px)}\n#choices :is(button,label){width:100%;height:58px;display:flex;justify-content:flex-start;gap:12px;align-items:center;cursor:pointer;padding:6px 12px;border-radius:9px;font-size:13px;text-align:left;white-space:nowrap}\n#choices label:hover{background:var(--hover)}\n#choices label:has(:checked){background:var(--chosen)}\n#choices input{width:16px;height:16px;flex:none}\n#choices span{display:block;overflow:hidden;flex:1;min-width:0;text-overflow:ellipsis;color:#eee}\n#choices small{display:block;text-overflow:ellipsis;overflow:hidden;font-size:12px;color:var(--subtle)}\n#choices em,#count{font-style:normal;font-size:12px;color:var(--muted)}\n.pick-bar{min-height:64px}\n#none,.no-results{color:var(--muted);text-align:center;padding:60px 12px;font-size:14px}\n#tasks article{padding:18px var(--gutter);font-size:13px}\n#taskList{scrollbar-gutter:stable}\n#tasks article+article{border-top:1px solid var(--divider)}\n.brief{justify-content:space-between;min-height:26px}\n.brief b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;unicode-bidi:plaintext}\n.brief span{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:53%;font-variant-numeric:tabular-nums}\n.meter{height:6px;background:#3b3b3b;border-radius:3px;margin:9px 0 7px}\n.meter i{display:block;height:100%;border-radius:inherit;background:var(--accent)}\n[data-state=paused] .meter i,[data-state=complete] .meter i{background:#939393}\n.transfer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aaa;font-size:12px;font-variant-numeric:tabular-nums;min-height:18px}\n.transfer span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n.transfer span:last-child{flex:none}\n#tasks .metrics{margin:13px 0 4px}\n#tasks .metrics :is(.file,.server,.progress){display:none}\n#tasks .metrics .bar{margin-top:10px}\n#tasks .metrics .toggle{background:transparent;padding-inline:0;color:#bbb}\n.actions,.limitBox,.confirm{justify-content:flex-end;margin-top:10px;flex-wrap:wrap;gap:6px}\n.actions button,.confirm button,.limitBox button{height:32px;padding:0 11px;border-radius:8px;background-color:#323232}\n.actions button:hover,.confirm button:hover{background:#3c3c3c}\n.actions .cmd{color:var(--tone);background-color:var(--chosen)}\n.actions .copy{width:78px}\n.actions .speedBtn[data-limited]{color:var(--tone);background-color:var(--chosen)}\n.actions .details{margin-right:auto;color:#bbb;background:transparent;padding-inline:4px}\n.details[aria-expanded=true] svg{transform:rotate(180deg)}\n.confirm .danger{background:#444;color:#fff}\n.confirm span{margin-right:auto}\n.limitBox .field{max-width:205px}\n.error{margin-top:6px;color:#f1b7ad;overflow-wrap:anywhere}\n#bulk{justify-content:space-between;gap:2px;padding-block:10px}\n#bulk button{font-size:13px;flex:1;padding:0 5px}\n@container bdm-panel (max-width:490px){\n  #manager header{padding:0 10px;gap:12px;height:56px}\n  .brand{font-size:0;gap:0}\n  #manager nav{gap:0}\n  .utilities{gap:0}\n  .utilities button{width:32px}\n  #formFields,#filters,.start,#picker .tools,.pick-bar,#tasks article,#bulk{padding-inline:14px}\n  #formFields .tools{gap:0;margin-inline:-6px}\n  #manager .tools button{padding-inline:6px;gap:4px}\n  #filters{display:grid;grid-template-columns:1fr 1fr}\n  #filters .search{grid-column:1/-1}\n  #bulk{display:grid;grid-template-columns:1fr 1fr}\n  .start{flex-wrap:wrap;gap:8px}\n  #date{order:3;width:100%}\n  #options,.option-fields{padding-inline:14px}\n  #manager .name{margin-inline:14px}\n  .actions{gap:4px}\n  .actions button,.actions .copy{width:auto;min-width:44px;padding:0 7px;font-size:12px}\n  .actions .details{gap:2px}\n  #manager .urls{height:110px}\n}\n@media(max-width:480px), (max-height:440px){\n  body{padding:8px}\n  #manager{width:calc(100vw - 16px);height:calc(100dvh - 16px)}\n}\n@container bdm-panel (max-height:420px){\n  #manager header{height:48px}\n  #formFields,.option-fields{padding-top:12px}\n  #options{padding-bottom:0}\n  .option-fields{bottom:96px}\n  #manager .name{margin-bottom:4px}\n  .start,.pick-bar{padding-block:8px}\n}\n@container bdm-panel (max-height:370px){\n  #manager form,#home{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}\n  #home #taskList{flex:none;overflow:visible}\n  .form-page{min-height:300px}\n  #bulk{padding-block:4px}\n}\n@container bdm-panel (max-width:355px){\n  #manager header{gap:6px}\n  #manager nav button{padding-inline:7px;font-size:13px}\n  #manager .tools button{font-size:12px}\n  #formFields .tools svg,.brand{display:none}\n  .utilities button{width:29px}\n  .start .primary{min-width:76px;padding-inline:12px}\n  .actions button,.actions .copy{padding-inline:4px;min-width:36px}\n  .actions .copy{width:56px}\n  .actions .details{padding-inline:0}\n  .actions .front{order:1}\n}\n@container bdm-panel (max-width:275px){\n  #manager header{padding:0 4px;gap:2px}\n  #manager .tools button{padding-inline:4px}\n  #manager nav button{padding-inline:5px}\n  #picker select{min-width:76px;padding-inline:4px}\n}\n#prefs{background:#161616;height:100dvh;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable;overscroll-behavior:contain;color:var(--ink);font-size:15px}\n.settings-layout{\n  display:grid;grid-template-columns:218px minmax(0,1fr) 36px;grid-template-rows:64px auto auto 1fr;\n  grid-template-areas:\"brand . close\" \"nav body body\" \"reset body body\" \". body body\";\n  align-items:start;column-gap:clamp(40px,6vw,92px);max-width:1080px;\n  margin:0 auto;padding:clamp(32px,7vh,90px) 44px 58px\n}\n#prefs .identity{grid-area:brand;display:flex;align-items:center;gap:11px;padding-left:13px;height:40px}\n#prefs strong{font-size:19px;font-weight:600}\n#version{font-size:12px;color:var(--subtle);font-variant-numeric:tabular-nums}\n#prefs #back{grid-area:close;color:var(--muted);margin-top:2px}\n#prefs #back:hover{color:#fff}\n#prefs nav{display:flex;grid-area:nav;gap:5px;flex-direction:column}\n#prefs nav button,#reset{height:46px;border-radius:12px;justify-content:flex-start;gap:16px;padding:0 18px;width:100%}\n#prefs nav button[aria-pressed=true]{background:var(--chosen);color:var(--tone);font-weight:600}\n#prefs #reset{grid-area:reset;color:var(--muted);margin-top:26px}\n#prefs #reset:hover{color:var(--ink)}\n.settings-body{grid-area:body;min-width:0}\n#prefs h1{font-size:26px;line-height:42px;font-weight:600;margin-bottom:24px}\n#prefs h2{font-size:16px;font-weight:500;margin:34px 0 14px}\n#prefs .settings-body p{font-size:13px;color:var(--subtle);margin:12px 0 0 4px;min-height:20px}\n#prefs .group{background:var(--surface);border-radius:14px;padding-inline:22px}\n#prefs .group>label{display:flex;align-items:center;justify-content:space-between;min-height:66px;padding-block:17px;gap:12px;cursor:pointer}\n#prefs .group>label+label{border-top:1px solid var(--divider)}\n#prefs .switch-row small{display:block;color:var(--muted);font-size:13px;margin-top:4px}\n#prefs .field{--input:#252525}\n#prefs .field+.field{margin-top:12px}\n#prefs input[role=switch]{appearance:none;cursor:pointer;background:#505050;width:42px;height:24px;padding:3px;border-radius:12px;flex:none;transition:background-color .16s}\n#prefs input[role=switch]::before{content:\"\";display:block;border-radius:50%;background:white;width:18px;height:18px;transition:transform .16s}\n#prefs input[role=switch]:checked{background:var(--accent)}\n#prefs input[role=switch]:checked::before{transform:translateX(18px)}\n#prefs .group>.slider{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;cursor:default;padding:18px 0 15px}\n#prefs .rail{grid-column:1/-1;position:relative;height:24px;isolation:isolate}\n#prefs .rail::before,#prefs .rail::after,#prefs .rail i{position:absolute;content:\"\";border-radius:2px;pointer-events:none}\n#prefs .rail::before{inset:10px 0;background:#444}\n#prefs .rail::after{width:2px;height:10px;top:7px;left:calc(6px + (100% - 14px) * var(--origin));background:#898989}\n#prefs .rail i{top:10px;height:4px;background:var(--accent);left:calc(7px + (100% - 14px) * var(--left));right:calc(7px + (100% - 14px) * var(--right))}\n#prefs .rail input{appearance:none;position:absolute;inset:0;z-index:1;height:24px;width:100%;padding:0;background:transparent;outline:none}\n#prefs .rail input::-webkit-slider-runnable-track{height:24px;background:transparent}\n#prefs .rail input::-webkit-slider-thumb{appearance:none;background:#fff;width:14px;height:14px;margin-top:5px;border-radius:50%;box-shadow:0 1px 3px #0005}\n#prefs .rail input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--accent)}\n#prefs output{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;color:#ccc}\n#prefs .changed output{color:var(--tone);font-weight:600}\n#prefs .toast{position:fixed}\n@media(max-width:760px){\n  .settings-layout{padding:20px clamp(16px,5vw,36px) 32px;grid-template-columns:minmax(0,1fr) auto 36px;\n    grid-template-areas:\"brand reset close\" \"nav nav nav\" \"body body body\";grid-template-rows:54px auto auto;column-gap:0}\n  #prefs .identity{padding:0}\n  #prefs .identity img{width:30px;height:30px}\n  #prefs nav{flex-direction:row;background:var(--surface);border-radius:12px;padding:4px;gap:0;margin-bottom:20px}\n  #prefs nav button{padding:0;flex:1;justify-content:center;gap:7px;height:38px;border-radius:9px;font-size:14px}\n  #prefs #reset{margin:2px 4px 0 0;justify-content:center;height:36px;font-size:13px;gap:6px;padding:0 10px;width:auto}\n  #prefs .group{padding-inline:16px}\n  #prefs h1{font-size:21px;line-height:32px;margin:0 0 14px}\n  #prefs h2{margin-top:24px}\n  #prefs .switch-row small{font-size:12px}\n}\n@media(max-width:510px){#prefs nav button svg{display:none}}\n@media(max-width:390px){#prefs #reset svg{display:none}#prefs .identity{gap:7px}#prefs strong{font-size:16px}}\n@media(max-width:305px){#version{display:none}}\n@media(prefers-reduced-motion:reduce){#prefs input[role=switch],#prefs input[role=switch]::before{transition:none}}\n.panel{position:fixed;inset:0;display:grid;place-items:center;background:#0005;z-index:2147483647;overscroll-behavior:contain}\n.panel #manager{width:min(556px,calc(100vw - 24px));height:min(496px,calc(100dvh - 24px));min-height:0;box-shadow:0 8px 48px #0005}\n.panel #library,.panel #expand,.panel #files,.panel label:has(#subdir),.panel [data-state=complete] .cmd{display:none}\n.panel #prefs{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}\n.panel .option-fields{grid-template-columns:minmax(0,1fr)}\n.panel #prefs .toast{bottom:20px}"
 const defaults = {
   auto:true, limit:32, simultaneous:2, perSite:2, speedLimit:0, globalLimit:0, maxRetries:3,
   sortFiles:false, saveAs:false, folder:'', skip:'', floating:true, types:''
@@ -46,6 +46,98 @@ function readSettings(msg) {
     if (Number.isInteger(msg[key]) && msg[key] >= min && msg[key] <= max) changes[key] = msg[key]
   }
   return changes
+}
+function mountSettings(root, {version, close, send, watch}) {
+  const $ = s => root.querySelector(s)
+  const tabs = Array.from(root.querySelectorAll('nav button:not([hidden])'))
+  const fields = Array.from(root.querySelectorAll('input'))
+  const pending = new Set()
+  let noticeTimer
+  $('#version').textContent = version
+  $('#back').onclick = close
+
+  function notify(message) {
+    clearTimeout(noticeTimer)
+    $('#notice').textContent = message
+    $('#notice').hidden = false
+    noticeTimer = setTimeout(() => $('#notice').hidden = true, 2600)
+  }
+  function select(tab) {
+    for (const b of tabs) {
+      b.setAttribute('aria-pressed',String(b===tab))
+      $('#' + b.dataset.group).hidden = b !== tab
+    }
+    if (tab.dataset.group === 'files' && navigator.storage?.estimate) {
+      navigator.storage.estimate().then(({quota,usage}) => {
+        $('#space').textContent = '可用临时空间约 ' + BDM.size(quota-usage)
+      }).catch(() => {})
+    }
+  }
+  tabs.forEach((b,index) => {
+    b.onclick = () => select(b)
+    b.onkeydown = e => {
+      const step = {ArrowUp:-1,ArrowLeft:-1,ArrowRight:1,ArrowDown:1}[e.key]
+      if (!step) return
+      e.preventDefault()
+      const next = tabs[(index+step+tabs.length)%tabs.length]
+      next.focus()
+      select(next)
+    }
+  })
+  function paint(el) {
+    const span = +el.max - +el.min
+    const value = (+el.value - +el.min) / span
+    const origin = (defaults[el.id] - +el.min) / span
+    const rail = el.parentNode
+    rail.style.setProperty('--origin',origin)
+    rail.style.setProperty('--left',Math.min(value,origin))
+    rail.style.setProperty('--right',1-Math.max(value,origin))
+    rail.parentNode.classList.toggle('changed',value !== origin)
+    $('output[for="'+el.id+'"]').textContent = el.value
+  }
+  function apply(values) {
+    for (const el of fields) {
+      if (!Object.hasOwn(values,el.id) || pending.has(el.id)) continue
+      const value = values[el.id] ?? defaults[el.id]
+      if (el.type === 'checkbox') el.checked = value
+      else if (el.value !== String(value)) el.value = value
+      if (el.type === 'range') paint(el)
+    }
+  }
+
+  async function request(cmd, changes) {
+    const result = await send({to:'host',cmd,...changes})
+    if (!result || result.error) throw Error(result?.error || '设置不可用')
+    return result
+  }
+  function failed(error) { notify(error.message || '无法保存设置') }
+  $('#limit').max = defaults.limit
+  for (const el of fields) {
+    if (el.type === 'range') el.title = '默认值 ' + defaults[el.id]
+    el.oninput = () => {
+      pending.add(el.id)
+      if (el.type === 'range') paint(el)
+    }
+    el.onchange = () => {
+      if (!el.reportValidity()) return
+      const value = el.type==='checkbox' ? el.checked : el.type==='text' ? el.value : +el.value
+      pending.delete(el.id)
+      request('prefsSet',{[el.id]:value}).catch(failed)
+    }
+    el.onblur = () => {
+      if (el.validity.valid) pending.delete(el.id)
+    }
+  }
+  $('#reset').onclick = async () => {
+    try {
+      pending.clear()
+      apply(await request('reset'))
+      notify('已恢复默认设置')
+    } catch (e) { failed(e) }
+  }
+  apply(defaults)
+  watch?.(apply)
+  return request('prefs').then(apply).catch(failed)
 }
 function httpUrl(value) {
   if (typeof value !== 'string' || /[\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)) return '';
@@ -114,9 +206,11 @@ function filename(url, disposition, suggested = '') {
 function collectPageLinks() {
   const links = new Map()
   function add(raw, el, hint) {
-    if (!raw || !raw.trim() || raw.trimStart().startsWith('#') || raw.length > 32768) return
+    if (!raw || links.size >= 500 || raw.length > 32768) return
+    raw = raw.trim()
+    if (!raw || raw.startsWith('#') || /^(?:null|undefined|about:blank)$/i.test(raw) || /[\p{Cc}\\]|\{\{|\$\{/u.test(raw)) return
     let u
-    try { u = new URL(raw, document.baseURI) } catch { return }
+    try { u = new URL(raw, el.baseURI || document.baseURI) } catch { return }
     if (!/^https?:$/.test(u.protocol) || u.username || u.password) return
     u.hash = ''
     const url = u.href
@@ -130,26 +224,14 @@ function collectPageLinks() {
        /^(png|jpe?g|gif|svg|bmp|webp|avif|tiff?|ico|heic|jxl)$/i.test(ext) ? '图片' :
        el.hasAttribute('download') || (ext && !/^(s?html?|xhtml|php\d*|aspx?|jsp|do|action|cgi)$/i.test(ext)) ? '文件' : '网页')
     const old = links.get(url)
-    if (old && (!hint || old.kind === hint)) return
-    const title = el.download || el.alt || el.title || el.getAttribute('aria-label') ||
-      (el.localName === 'a' && el.textContent) || ''
+    if (old && (old.kind === kind || (!hint && old.kind !== '网页'))) return
+    const title = el.getAttribute('download') || el.getAttribute('alt') || el.getAttribute('title') ||
+      el.getAttribute('aria-label') || (el.localName === 'a' && el.textContent) || ''
     const label = title.slice(0, 256).replace(/\s+/g, ' ').trim() || old?.label || name || u.hostname
     links.set(url, {url, label:label.slice(0, 160), kind})
   }
-  for (const el of document.querySelectorAll('a[href],video,audio,img,source')) {
-    if (links.size >= 500) break
-    const tag = el.localName
-    if (tag === 'a') {
-      add(el.getAttribute('href'), el)
-      continue
-    }
-    const owner = tag === 'source' ? el.parentElement?.localName : tag
-    const hint = owner === 'video' ? '视频' : owner === 'audio' ? '音频' :
-      owner === 'img' || owner === 'picture' ? '图片' : ''
-    add(el.currentSrc, el, hint)
-    if (links.size < 500) add(el.getAttribute('src'), el, hint)
-    if (links.size < 500) add(el.getAttribute('poster'), el, '图片')
-    const srcset = el.getAttribute('srcset') || ''
+  function alternatives(srcset, el) {
+    if (!srcset) return
     const token = /[^\s,]\S*/g
     let m
     while (links.size < 500 && (m = token.exec(srcset))) {
@@ -161,6 +243,52 @@ function collectPageLinks() {
       }
     }
   }
+  function inspect(el) {
+    const tag = el.localName
+    if (tag === 'a' || tag === 'area') {
+      add(el.getAttribute('href'), el)
+      return
+    }
+    const owner = tag === 'source' ? el.parentElement?.localName : tag
+    const hint = owner === 'video' ? '视频' : owner === 'audio' ? '音频' :
+      owner === 'img' || owner === 'picture' ? '图片' : ''
+    if (!hint || tag === 'picture') return
+    add(el.currentSrc, el, hint)
+    add(el.getAttribute('src'), el, hint)
+    if (tag === 'video') add(el.getAttribute('poster'), el, '图片')
+    for (const key of ['data-src','data-lazy-src','data-original','data-original-src','data-actualsrc','data-lazy']) {
+      const value = el.getAttribute(key)?.trim()
+      if (value && /^(?:https?:\/\/|\.{0,2}\/)|^[^\s:?#]+[/.]/i.test(value)) add(value, el, hint)
+    }
+    if (hint === '图片') {
+      for (const key of ['srcset','data-srcset','data-lazy-srcset']) alternatives(el.getAttribute(key), el)
+    }
+  }
+
+  // 选区先入列，其余仍按页面顺序收集。只访问当前文档和开放的影子树。
+  function scan(root, range) {
+    if (!document.createTreeWalker) {
+      for (const el of root.querySelectorAll('a[href],area[href],video,audio,img,source')) inspect(el)
+      return
+    }
+    const walkers = [document.createTreeWalker(root, 1)]
+    if (root.nodeType === 1) inspect(root)
+    while (walkers.length && links.size < 500) {
+      const el = walkers.at(-1).nextNode()
+      if (!el) { walkers.pop(); continue }
+      if (range && !range.intersectsNode(el)) continue
+      inspect(el)
+      if (el.shadowRoot) walkers.push(document.createTreeWalker(el.shadowRoot, 1))
+    }
+  }
+  const selection = document.getSelection?.()
+  if (selection?.rangeCount && !selection.isCollapsed) {
+    const range = selection.getRangeAt(0)
+    const node = range.commonAncestorContainer
+    const root = node.nodeType === 3 ? node.parentElement : node
+    if (root) scan(root.closest?.('a[href]') || root, range)
+  }
+  scan(document)
   return [...links.values()]
 }
 
@@ -596,44 +724,69 @@ async function extractEntry(a, entry, signal) {
 }
 const BDM = (() => {
   const css = `
-  .metrics{font:13px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#e7e7e7;text-align:left;font-variant-numeric:tabular-nums}
+  .metrics{container:bdm-stats/inline-size;min-width:0;font:13px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#e7e7e7;text-align:left;font-variant-numeric:tabular-nums}
   .metrics *{box-sizing:border-box}
-  .metrics .file{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:600;color:#fff}
-  .metrics .server{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b6b6b6;margin:1px 0 10px}
-  .metrics .info{display:grid;grid-template-columns:minmax(0,1fr) 35%;gap:16px;align-items:center}
+  .metrics .file,.metrics .server,.metrics dd,.metrics .line span,.metrics .avg,.metrics .bar button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metrics .file{display:block;height:23px;line-height:23px;font-size:15px;font-weight:600;color:#fff;unicode-bidi:plaintext}
+  .metrics .server{font-size:12px;line-height:19px;height:19px;color:#b6b6b6;margin:1px 0 10px}
+  .metrics .info{display:grid;grid-template-columns:minmax(0,1fr) 35%;gap:14px;align-items:center}
   .metrics dl{display:grid;grid-template-columns:76px minmax(0,1fr);margin:0;line-height:22px}
   .metrics dt{color:#b8b8b8}
-  .metrics dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .metrics .graph{align-self:end;color:#bcbcbc;font-size:12px}
-  .metrics .plot{width:100%;height:57px;display:block;border-radius:4px;background:repeating-linear-gradient(0deg,transparent 0 13px,#ffffff0a 13px 14px),repeating-linear-gradient(90deg,#191919 0 22px,#222 22px 23px)}
-  .metrics .scale{display:flex;justify-content:space-between;margin-top:3px}
+  .metrics dd{margin:0}
+  .metrics .graph{min-width:0;align-self:end;color:#bcbcbc;font-size:12px}
+  .metrics .plot{width:100%;height:57px;display:block;border-radius:6px;background:repeating-linear-gradient(0deg,transparent 0 13px,#ffffff0a 13px 14px),repeating-linear-gradient(90deg,#191919 0 22px,#222 22px 23px)}
+  .metrics .scale{display:flex;justify-content:space-between;white-space:nowrap;gap:5px;margin-top:3px}
   .metrics .progress{display:flex;align-items:center;gap:12px;margin:9px 0}
-  .metrics .total{flex:1;height:9px;background:#414141;border-radius:2px;overflow:hidden}
+  .metrics .total{flex:1;height:9px;background:#414141;border-radius:3px;overflow:hidden}
   .metrics .total i{height:100%;display:block;background:#1677E5;border-radius:inherit}
-  .metrics .percent{width:53px;text-align:right;color:#fff}
-  .metrics .bar{display:flex;align-items:center;gap:6px}
-  .metrics .bar button{position:relative;overflow:hidden;cursor:pointer;background:#383838;color:#eee;border:0;border-radius:5px;font:13px/30px "Microsoft YaHei UI",sans-serif;min-width:61px;padding:0 12px}
-  .metrics .bar button:hover{background:#454545}
-  .metrics .bar .toggle{margin-right:auto;display:flex;align-items:center;gap:7px}
+  .metrics .percent{width:53px;text-align:right;color:#fff;white-space:nowrap}
+  .metrics .bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .metrics .bar button{position:relative;cursor:pointer;background:#383838;color:#eee;border:0;border-radius:8px;font:13px/30px "Microsoft YaHei UI",sans-serif;min-width:60px;max-width:100%;height:30px;padding:0 10px}
+  .metrics .bar button:disabled{opacity:.55;cursor:default}
+  .metrics .bar button:hover:not(:disabled){background:#454545}
+  .metrics .bar .toggle{margin-right:auto;display:flex;align-items:center;justify-content:center;gap:7px}
+  .metrics .bar .copy{width:76px}
   .metrics .toggle:after{content:"";width:6px;height:6px;border-left:1px solid;border-top:1px solid;transform:rotate(45deg);margin-top:3px}
   .metrics .toggle[aria-expanded=false]:after{transform:rotate(225deg);margin-top:-3px}
-  .metrics .strip{display:flex;gap:1px;height:7px;margin:14px 0 10px;overflow:hidden;border-radius:1px}
-  .metrics .strip i,.metrics .chunk{flex:1;background:linear-gradient(to right,#ccc var(--v),#ffffff14 var(--v));border-radius:0.5px}
-  .metrics .table{border-radius:5px;max-height:191px;overflow-y:auto;scrollbar-width:thin;background:#202020}
-  .metrics .line{display:grid;grid-template-columns:12% 23% 22% 22% 21%;line-height:20px;font-size:12px}
-  .metrics .line span{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metrics .strip{display:flex;gap:1px;height:7px;margin:14px 0 10px;overflow:hidden;border-radius:2px}
+  .metrics .strip i{flex:1;background:linear-gradient(to right,#ccc var(--v),#ffffff14 var(--v));border-radius:2px}
+  .metrics .table{border-radius:8px;max-height:191px;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable;background:linear-gradient(#343434 26px,#202020 26px)}
+  .metrics .line{display:grid;grid-template-columns:12% 23% 24% 22% 19%;line-height:20px;font-size:12px}
+  .metrics .line span{padding:0 8px}
   .metrics .heading{position:sticky;top:0;color:#d5d5d5;background:#343434;line-height:26px}
   .metrics .lines{padding:2px 0 3px}
-  .metrics .chunk{display:block;align-self:center;height:5px;margin:0 10px 0 8px;border-radius:1px;overflow:hidden;background:#ffffff14}
+  .metrics .chunk{display:block;align-self:center;height:5px;margin:0 10px 0 8px;border-radius:2px;overflow:hidden;background:#ffffff14}
   .metrics .chunk:before{content:"";display:block;height:100%;width:var(--v,0%);border-radius:inherit;background:#ccc}
   .metrics [hidden]{display:none!important}
-  .wave{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;opacity:0}
-  @media(max-width:490px){.metrics .info{grid-template-columns:1fr}.metrics .graph{display:none}.metrics .bar{flex-wrap:wrap}.metrics .line span{padding:0 3px}}
+  button>.wave{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;opacity:0}
+  @container bdm-stats (max-width:445px){
+    .metrics .info{grid-template-columns:minmax(0,1fr)}
+    .metrics .graph{display:none}
+    .metrics dl{grid-template-columns:68px minmax(0,1fr);line-height:21px}
+    .metrics .line{grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr) 19% 49px}
+    .metrics .line span{padding:0 4px}
+    .metrics .chunk{margin:0 7px 0 4px}
+    .metrics .bar:has(.speedBtn){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metrics .bar:has(.speedBtn) button{min-width:0;width:100%;padding:0 5px}
+    .metrics .bar:has(.speedBtn) .toggle{grid-column:1/-1}
+  }
+  @container bdm-stats (max-width:344px){
+    .metrics .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metrics .bar button{width:100%;min-width:0;padding:0 5px}
+    .metrics .line{grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr) 46px}
+    .metrics .line>*:nth-child(4){display:none}
+  }
+  @container bdm-stats (max-width:240px){
+    .metrics .line{grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr)}
+    .metrics .line>*:last-child{display:none}
+    .metrics .bar,.metrics .bar:has(.speedBtn){grid-template-columns:minmax(0,1fr)}
+  }
   `
   const status={queued:'排队中',scheduled:'定时下载',running:'下载中',paused:'已暂停',pausing:'正在暂停',
     failed:'下载失败',saving:'正在保存',complete:'已提交保存',stopping:'正在清理'}
   const $=(el,s)=>el.querySelector(s)
   const set=(el,text)=>{if(el.textContent!==text)el.textContent=text}
+  const latest=new WeakMap()
   function size(n){
     if(n==null)return '未知'
     let i=0
@@ -651,9 +804,10 @@ const BDM = (() => {
     if(!g)return
     const w=canvas.width,h=canvas.height
     g.clearRect(0,0,w,h)
-    const step=w/Math.max(1,data.length-1),peak=Math.max(...data,1)*1.1
+    const samples=data.slice(-30)
+    const step=w/29,peak=Math.max(...samples,1)*1.1
     g.beginPath()
-    data.forEach((v,i)=>g.lineTo(i*step,h-3-(h-6)*v/peak))
+    samples.forEach((v,i)=>g.lineTo(w-(samples.length-1-i)*step,h-3-(h-6)*v/peak))
     g.lineWidth=2.5
     g.lineJoin='round'
     g.strokeStyle='#66aaff'
@@ -669,20 +823,29 @@ const BDM = (() => {
       '<div class="graph"><canvas class="plot" width="360" height="114" aria-label="速度曲线"></canvas>'+
       '<div class="scale"><span>平均速度</span><span class="avg"></span></div></div></div>'+
       '<div class="progress"><div class="total" role="progressbar" aria-label="总进度"><i></i></div><span class="percent"></span></div>'+
-      '<div class="bar"><button class="toggle" aria-expanded="true">连接详情</button></div>'+
+      '<div class="bar"><button type="button" class="toggle" aria-expanded="true">连接详情</button></div>'+
       '<div class="connections"><div class="strip" title="文件各位置的下载进度"></div><div class="table">'+
       '<div class="line heading"><span>连接</span><span>已下载</span><span>速度</span><span>分段进度</span><span>状态</span></div>'+
       '<div class="lines"></div></div></div>'
     const toggle=$(root,'.toggle'),details=$(root,'.connections')
-    toggle.onclick=()=>{details.hidden=!details.hidden;toggle.setAttribute('aria-expanded',String(!details.hidden))}
+    const expand=open=>{
+      details.hidden=!open
+      toggle.setAttribute('aria-expanded',String(open))
+      if(open&&latest.has(root))renderConnections(root,latest.get(root))
+    }
+    // 首次展示时决定是否收起。进度刷新和窗口尺寸变化不覆盖用户的选择。
+    if(matchMedia('(max-width:490px), (max-height:460px)').matches)expand(false)
+    toggle.onclick=()=>expand(details.hidden)
     return root
   }
   function render(root,j){
     const p=j.progress||{}, paused=j.state==='paused',single=p.mode==='single',multi=p.mode==='multi'
-    const write=(key,text)=>set($(root,'.'+key),text)
-    const n=single?1:j.limit
+    const write=(key,text)=>{
+      const el=$(root,'.'+key)
+      set(el,text)
+      if(el.title!==text)el.title=text
+    }
     write('file',j.name)
-    $(root,'.file').title=j.name
     write('server',j.site)
     const detail=p.checking?'正在校验 '+size(p.verified):!single&&!multi?'检查链接':
       (single?'单路下载':'正在接收数据，'+p.active+' 路请求')+(p.retries?'，重试 '+p.retries+' 次':'')
@@ -693,11 +856,18 @@ const BDM = (() => {
     write('avg',size(p.average||0)+'/s')
     write('eta',paused?'已暂停':p.checking?'校验中':p.total&&p.speed?duration((p.total-p.received)/p.speed):'估算中')
     write('resume',single?'不支持，继续时从头下载':multi?'支持':'检测中')
-    const percent=p.total?(p.received/p.total*100).toFixed(1):null
+    const percent=p.total?Math.min(p.received>=p.total?100:99.9,(p.received||0)/p.total*100).toFixed(1):null
     write('percent',percent==null?'未知':percent+'%')
     $(root,'.total i').style.width=(percent||0)+'%'
     if(percent!=null)$(root,'.total').setAttribute('aria-valuenow',percent)
+    else $(root,'.total').removeAttribute('aria-valuenow')
     plot($(root,'.plot'),j.history)
+    latest.set(root,j)
+    if(!$(root,'.connections').hidden)renderConnections(root,j)
+  }
+  function renderConnections(root,j) {
+    const p=j.progress||{},paused=j.state==='paused'
+    const n=p.mode==='single'?1:j.limit
     const strip=$(root,'.strip'),map=p.map||[]
     if(strip.children.length!==map.length)strip.replaceChildren(...map.map(()=>document.createElement('i')))
     map.forEach((v,i)=>strip.children[i].style.setProperty('--v',v+'%'))
@@ -734,7 +904,7 @@ const BDM = (() => {
 function installCapture(chrome) {
 (() => {
   const ask = data => chrome.runtime.sendMessage({...data, to:'host'})
-  let auto = true, box, label, ring, hideTimer, last, hidden, pop, metrics, latest, floating=true, skip=[], types=[], pause, cancel, confirmTimer
+  let auto = true, box, mini, label, speed, ring, hideTimer, last, hidden, pop, metrics, latest, floating=true, skip=[], types=[], pause, cancel, confirmTimer
   const direct = /\.(?:zip|7z|rar|tar|gz|bz2|xz|tgz|zst|iso|img|bin|dmg|pkg|deb|rpm|apk|msi|exe|msix|whl|cab|vhdx?|ova|vmdk|crx|jar|gguf|safetensors)$/i
 
   ask({cmd:'prefs'}).then(config).catch(() => {})
@@ -748,10 +918,10 @@ function installCapture(chrome) {
   window.addEventListener('click', e => {
     if (!auto || !chrome.runtime?.id || !e.isTrusted || e.defaultPrevented ||
         e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-    const link = e.composedPath().find(x => x instanceof HTMLAnchorElement)
+    const link = e.composedPath().find(x => x instanceof HTMLAnchorElement || x instanceof HTMLAreaElement)
     if (!link || !link.getAttribute('href')?.trim() || link.hasAttribute('onclick') ||
         !/^https?:$/.test(link.protocol) || link.username || link.password ||
-        link.hasAttribute('data-bdm-ignore') || link.href.includes('#') ||
+        link.hasAttribute('data-bdm-ignore') || link.href.includes('#') || /\.user\.js$/i.test(link.pathname) ||
         (!link.hasAttribute('download') && !direct.test(link.pathname) && !types.some(x=>link.pathname.toLowerCase().endsWith('.'+x)))) return
     if (link.hostname === 'github.com' && link.pathname.includes('/blob/')) return
     if (skip.some(x=>[location.hostname,link.hostname].some(h=>h===x||h.endsWith('.'+x)))) return
@@ -776,33 +946,70 @@ function installCapture(chrome) {
     const split=s=>String(s||'').toLowerCase().split(/[\s,，]+/).map(x=>x.replace(/^\./,'')).filter(Boolean)
     skip=split(p.skip)
     types=split(p.types)
-    if(!floating) box?.remove()
+    if(!floating) dismiss()
+  }
+
+  function resetCancel(){
+    clearTimeout(confirmTimer)
+    if(!cancel)return
+    cancel.textContent='取消'
+    delete cancel.dataset.confirm
+  }
+
+  function collapse(){
+    resetCancel()
+    if(!pop)return
+    pop.hidden=true
+    mini.hidden=false
+  }
+
+  function dismiss(){
+    clearTimeout(hideTimer)
+    collapse()
+    box?.remove()
   }
 
   function mount() {
     box=document.createElement('div')
-    box.style.cssText='all:initial!important;position:fixed!important;right:18px!important;bottom:20px!important;z-index:2147483647!important;display:block!important;width:max-content!important;height:auto!important'
+    box.style.cssText='all:initial!important;position:fixed!important;right:min(18px,4vw)!important;bottom:min(20px,4dvh)!important;z-index:2147483647!important;display:block!important;width:max-content!important;height:auto!important;direction:ltr!important;unicode-bidi:isolate!important'
     const shadow=box.attachShadow({mode:'closed'})
-    shadow.innerHTML='<style>'+BDM.css+
-      'section,aside{font:14px Arial,"Microsoft YaHei",sans-serif;background:rgba(22,22,22,.89);color:white;border-radius:8px;box-shadow:0 2px 16px #0002;direction:ltr}'+
-      'aside{display:flex;align-items:center;height:35px;padding:0 4px}button{position:relative;overflow:hidden;border:0;border-radius:5px;background:none;color:inherit;cursor:pointer;font:inherit;height:31px;padding:0 10px}button:hover{background:#ffffff12}'+
-      'aside button{display:flex;align-items:center;gap:8px;font-size:13px}aside span{white-space:pre}i.ring{background:conic-gradient(#1677E5 var(--p,0%),#fff3 0);width:17px;height:17px;border-radius:50%;mask:radial-gradient(transparent 48%,black 52%)}'+
-      'section{width:min(552px,calc(100vw - 32px));max-height:calc(100vh - 42px);overflow:auto;background:#262626;box-shadow:0 5px 28px #0004}header{font-size:13px;line-height:36px;text-align:left;padding-left:17px;background:#303030;position:relative}'+
-      'header button{position:absolute;right:5px;top:2px}.metrics{margin:13px 18px 16px}'+
-      'svg{width:16px;height:16px;display:block}[hidden]{display:none!important}@media(max-width:550px){.metrics{margin:12px}}'+
-      '</style><aside><button title="下载统计"><i class="ring"></i><span></span></button><button aria-label="隐藏进度"></button></aside>'+
-      '<section hidden><header>BDM 下载进度<button aria-label="收起"></button></header><footer><button>管理下载</button></footer></section>'
-    const mini=shadow.querySelector('aside')
+    shadow.innerHTML='<style>'+BDM.css+`
+      :host::before,:host::after{display:none!important;content:none!important}
+      *{box-sizing:border-box}
+      section,aside{font:14px "Segoe UI","Microsoft YaHei UI",sans-serif;background:#191919f5;color:white;border-radius:12px;box-shadow:0 3px 18px #0003;color-scheme:dark;direction:ltr}
+      aside{display:flex;align-items:center;width:min(216px,92vw);height:36px;padding:0 4px}
+      button{position:relative;overflow:hidden;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;font:inherit;height:30px;padding:0 9px}
+      button:hover{background:#ffffff12}
+      aside button{display:flex;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+      aside button:first-child{flex:1;min-width:0}
+      aside span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+      aside .rate{margin-left:auto;color:#ddd}
+      i.ring{flex:none;background:conic-gradient(#1677E5 var(--p,0%),#fff3 0);width:17px;height:17px;border-radius:50%;mask:radial-gradient(transparent 48%,black 52%)}
+      section{width:min(552px,92vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#262626;box-shadow:0 5px 28px #0004}
+      header{position:sticky;top:0;z-index:1;font-size:13px;line-height:36px;text-align:left;padding-left:17px;background:#303030}
+      header button{position:absolute;right:5px;top:3px}
+      .metrics{margin:13px 18px 16px}
+      .metrics .bar .cancel{min-width:76px}
+      svg{width:16px;height:16px;display:block}
+      [hidden]{display:none!important}
+      @media(max-width:550px),(max-height:550px){.metrics{margin:12px}.metrics .table{max-height:clamp(84px,calc(92dvh - 378px),191px)}}
+      </style><aside><button title="下载统计"><i class="ring"></i><span></span><span class="rate"></span></button><button aria-label="隐藏进度"></button></aside>
+      <section hidden><header>BDM 下载进度<button aria-label="收起"></button></header></section>`
+    mini=shadow.querySelector('aside')
     pop=shadow.querySelector('section')
     label=mini.querySelector('span')
+    speed=mini.querySelector('.rate')
     ring=mini.querySelector('.ring')
     metrics=BDM.create()
-    pop.insertBefore(metrics,pop.lastElementChild)
+    pop.append(metrics)
     BDM.ripple(shadow)
-    const [expand,hide,collapse]=shadow.querySelectorAll('button')
-    const manage=pop.querySelector('footer button')
+    const [expand,hide]=mini.querySelectorAll('button')
+    const close=pop.querySelector('header button')
+    const manage=document.createElement('button')
+    manage.textContent='管理下载'
     pause=document.createElement('button')
     cancel=document.createElement('button')
+    cancel.className='cancel'
     cancel.textContent='取消'
     metrics.querySelector('.bar').append(manage,pause,cancel)
     pause.onclick=e=>{
@@ -816,19 +1023,25 @@ function installCapture(chrome) {
       }
       cancel.dataset.confirm=last
       cancel.textContent='确认取消'
-      clearTimeout(confirmTimer)
-      confirmTimer=setTimeout(()=>{cancel.textContent='取消';cancel.dataset.confirm=''},3000)
+      confirmTimer=setTimeout(resetCancel,3000)
     }
-    hide.innerHTML=collapse.innerHTML='<svg viewBox="0 0 16 16"><path d="m2 2 12 12M2 14 14 2" stroke="currentColor" stroke-width="1.7"/></svg>'
+    hide.innerHTML=close.innerHTML='<svg viewBox="0 0 16 16"><path d="m2 2 12 12M2 14 14 2" stroke="currentColor" stroke-width="1.7"/></svg>'
     expand.onclick=()=>{
-      if(!['running','pausing','paused'].includes(latest?.state)) return ask({cmd:'show'})
+      if(!['running','pausing','paused','queued'].includes(latest?.state))return ask({cmd:'show'}).catch(()=>{})
       mini.hidden=true
       pop.hidden=false
       BDM.render(metrics,latest)
     }
-    hide.onclick=()=>{hidden=last;box.remove()}
-    collapse.onclick=()=>{pop.hidden=true;mini.hidden=false}
+    hide.onclick=()=>{hidden=last;dismiss()}
+    close.onclick=collapse
     manage.onclick=e=>{if(e.isTrusted)ask({cmd:'show'}).catch(()=>{})}
+    shadow.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!pop.hidden){
+        collapse()
+        expand.focus({preventScroll:true})
+      }
+    })
+    for(const type of ['keydown','keyup','keypress','click'])shadow.addEventListener(type,e=>e.stopPropagation())
   }
 
   chrome.runtime.onMessage.addListener(m=>{
@@ -836,23 +1049,26 @@ function installCapture(chrome) {
     if(m.kind!=='pill'||!floating||!document.documentElement||hidden===m.id)return
     if(m.state==='removed'&&m.id!==last)return
     clearTimeout(hideTimer)
-    if(m.state==='removed')return box?.remove()
+    if(m.state==='removed')return dismiss()
     if(!box)mount()
+    if(m.id!==last)resetCancel()
     latest=m.stats
     last=m.id
-    pause.textContent=m.state==='paused'?'继续':'暂停'
+    const caption=m.state==='paused'?'继续':'暂停'
+    if(pause.textContent!==caption)pause.textContent=caption
     pause.disabled=m.state==='pausing'
+    pause.title=latest?.progress?.mode==='single'?'单路任务继续时从头下载':''
     const done=['failed','complete'].includes(m.state)
     if(!pop.hidden) {
-      if(['running','paused','pausing','queued'].includes(m.state))BDM.render(metrics,latest)
-      else {pop.hidden=true;pop.parentNode.querySelector('aside').hidden=false}
+      if(latest&&['running','paused','pausing','queued'].includes(m.state))BDM.render(metrics,latest)
+      else collapse()
     }
-    label.textContent=m.state!=='running' ? BDM.status[m.state] :
-      latest.progress?.checking ? '校验中' :
-      [m.percent==null?'':m.percent+'%',m.speed?BDM.size(m.speed)+'/s':'正在连接'].join('   ').trim()
+    const running=m.state==='running'&&!latest?.progress?.checking
+    label.textContent=running?(m.percent==null?'下载中':m.percent+'%'):m.state==='running'?'校验中':BDM.status[m.state]
+    speed.textContent=running?(m.speed?BDM.size(m.speed)+'/s':'正在连接'):''
     ring.style.setProperty('--p',(m.state==='complete'?100:(m.percent??0))+'%')
     if(!box.isConnected)document.documentElement.append(box)
-    if(done)hideTimer=setTimeout(()=>box.remove(),m.state==='complete'?2300:7500)
+    if(done)hideTimer=setTimeout(dismiss,m.state==='complete'?2300:7500)
   })
 })()
 }
@@ -1653,37 +1869,22 @@ rt.onMessage.addListener((m, sender, reply) => {
 async function installPanel(document, chrome) {
 const $=(s,root=document)=>root.querySelector(s)
 const rt=chrome.runtime
-$('#version').textContent=rt.getManifest().version
 const popup=chrome.extension.getViews({type:'popup'}).includes(window)
 if(popup) document.documentElement.classList.add('popup')
 $('#expand').hidden=!popup
-$('#grab').hidden=!popup
+$('#grab').hidden=!popup && !chrome.inPage
 const style=document.createElement('style')
 style.textContent=BDM.css
 document.head.append(style)
 BDM.ripple(document)
 const tasks=$('#tasks'), items=new Map(), rows=new Map()
-const busyStates=['running','paused','pausing']
-let view, pickerAbort, entries=[], archive, pending=[], prefs={}
-let fitTimer
-function fitPopup(){
-  if(!popup||view!=='home')return
-  clearTimeout(fitTimer)
-  fitTimer=setTimeout(()=>{
-    if(view!=='home'||innerWidth<300)return
-    const root=document.documentElement
-    if(root.scrollWidth>innerWidth)root.style.setProperty('--task-width',innerWidth+'px')
-    if(root.scrollHeight>innerHeight+1){
-      const space=innerHeight-$('header').offsetHeight-$('footer').offsetHeight
-      if(space>150)root.style.setProperty('--task-height',space+'px')
-    }
-  },100)
-}
-if(popup)window.addEventListener('resize',fitPopup)
-const show=(message='')=>{
-  $('#message').hidden=!message
-  $('#message').textContent=message
-  if(message) $('#scroll').scrollTop=0
+let view, pickerAbort, entries=[], archive, pending=[], messageTimer, pickerVersion=0
+function show(message=''){
+  const box=$('#message')
+  clearTimeout(messageTimer)
+  box.hidden=!message
+  box.textContent=message
+  if(message) messageTimer=setTimeout(()=>box.hidden=true,4800)
 }
 async function call(cmd,options={}) {
   try {
@@ -1694,97 +1895,52 @@ async function call(cmd,options={}) {
 }
 
 function change(next) {
-  if(next!=='add') hidePicker()
+  hidePicker()
   show()
   view=next
-  fitPopup()
-  for(const id of ['home','prefs','add']) $('#'+id).hidden=id!==view
-  $('#homeBtn').hidden=!items.size
-  $('#homeBtn').classList.toggle('active',view==='home')
-  $('#addBtn').classList.toggle('active',view==='add')
-  $('#settings').classList.toggle('active',view==='prefs')
-  $('h1').textContent=view==='prefs'?'BDM 设置':view==='add'?'BDM 新建下载':'BDM 下载管理'
-  $('#scroll').scrollTop=0
-  if(next==='prefs' && navigator.storage?.estimate) navigator.storage.estimate().then(({quota,usage})=>{
-    $('#space').textContent='可用临时空间约 '+BDM.size(quota-usage)
-  })
+  if(next==='home'){
+    for(const [id,row] of rows)if(row.expanded)draw(items.get(id))
+  }
+  for(const id of ['home','add']) $('#'+id).hidden=id!==view
+  $('#homeBtn').setAttribute('aria-pressed',String(view==='home'))
+  $('#addBtn').setAttribute('aria-pressed',String(view==='add'))
 }
-function back() {change(items.size?'home':'add')}
-$('#back').onclick=back
-$('#settings').onclick=()=>view==='prefs'?back():change('prefs')
-$('#addBtn').onclick=()=>{change('add');$('#urls').focus()}
-$('#homeBtn').onclick=back
+$('#settings').onclick=()=>rt.openOptionsPage().catch(err=>show(err.message))
+$('#addBtn').onclick=()=>{change('add');$('#urls').focus({preventScroll:true})}
+$('#homeBtn').onclick=()=>change('home')
 $('#close').onclick=()=>{
-  if(view==='prefs'||(view==='add'&&items.size))back()
-  else if(popup)window.close()
+  if(popup)window.close()
   else chrome.tabs.getCurrent().then(t=>chrome.tabs.remove(t.id))
 }
 $('#expand').onclick=()=>chrome.tabs.create({url:rt.getURL('panel.html')})
 $('#library').onclick=()=>call('downloads')
-function tab(id) {
-  for (const b of document.querySelectorAll('nav button')){
-    b.setAttribute('aria-pressed',String(b.dataset.group===id))
-    b.classList.toggle('active',b.dataset.group===id)
-    $('#'+b.dataset.group).hidden=b.dataset.group!==id
+$('form').addEventListener('invalid',e=>{
+  if(e.target.id==='urls')$('#options').open=false
+  if(e.target.id==='rate')$('#options').open=true
+},true)
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||e.isComposing)return
+  if(!$('#picker').hidden){
+    e.preventDefault()
+    hidePicker()
+    show()
   }
-}
-for(const b of document.querySelectorAll('nav button')) b.onclick=()=>tab(b.dataset.group)
-tab('general')
-const marks=defaults
-$('#limit').max=defaults.limit
-function paintSlider(el) {
-  const span=+el.max- +el.min
-  const at=(+el.value- +el.min)/span
-  const mark=(marks[el.id]- +el.min)/span
-  const track=el.parentNode
-  track.style.setProperty('--origin',mark)
-  track.style.setProperty('--left',Math.min(at,mark))
-  track.style.setProperty('--right',1-Math.max(at,mark))
-  track.parentElement.classList.toggle('changed',at!==mark)
-  $('output[for="'+el.id+'"]').textContent=el.value
-}
-function applyPrefs(obj) {
-  if(!obj)return
-  prefs=obj
-  for(const [key,value] of Object.entries(obj)){
-    const input=document.getElementById(key)
-    if(!input)continue
-    if(typeof value==='boolean') input.checked=value
-    else input.value=value
-    if(input.type==='range')paintSlider(input)
-  }
-}
-$('#reset').onclick=async()=>applyPrefs(await call('reset'))
-for(const el of document.querySelectorAll('#prefs input')){
-  if(el.type==='range') {
-    const track=document.createElement('div')
-    track.className='rail'
-    el.replaceWith(track)
-    track.append(document.createElement('i'),el)
-    el.oninput=()=>paintSlider(el)
-    el.title='默认值 '+marks[el.id]
-  }
-  el.onchange=async()=>{
-    if(!el.reportValidity())return
-    const value=el.type==='checkbox'?el.checked:el.type==='text'?el.value:+el.value
-    applyPrefs(await call('prefsSet',{[el.id]:value}))
-  }
-}
-chrome.storage.onChanged.addListener((changes,area)=>{
-  if(area==='session')call('prefs').then(applyPrefs)
 })
 
 const control=(action,id,options)=>call('control',{action,id,...options})
 function rowFor(id) {
   const row=document.importNode($('#task').content.firstElementChild,true)
   const find=sel=>$(sel,row)
-  const metrics=BDM.create()
-  row.prepend(metrics)
-  const buttons=Array.from(find('.actions').children)
-  row.placeActions=busy=>{
-    const target=find(busy?'.bar':'.actions')
-    if(buttons[0].parentNode!==target)target.append(...buttons)
-    find('.actions').hidden=!!busy
+  const details=find('.details')
+  details.onclick=()=>{
+    row.expanded=!row.expanded
+    details.setAttribute('aria-expanded',String(row.expanded))
+    if(!row.metrics){
+      row.metrics=BDM.create()
+      row.append(row.metrics)
+    }
+    row.metrics.hidden=!row.expanded
+    if(row.expanded)draw(items.get(id))
   }
   const confirm=find('.confirm')
   const limit=find('.limitBox')
@@ -1830,50 +1986,64 @@ function rowFor(id) {
   rows.set(id,row)
   return row
 }
+function setText(el,text){
+  if(el.firstChild?.nodeType===3) {
+    if(el.firstChild.data!==text)el.firstChild.data=text
+  } else el.prepend(text)
+}
 function draw(j) {
   const row=rows.get(j.id)||rowFor(j.id)
   const find=sel=>$(sel,row)
-  const s=j.state, progress=j.progress
-  const done=s==='complete', failed=s==='failed', busy=busyStates.includes(s)&&j.progress.mode
-  const locked=['saving','stopping'].includes(s)
-  row.dataset.state=s
-  row.placeActions(busy)
-  find('.brief').hidden=!!busy
-  find('.metrics').hidden=!busy
-  if(busy)BDM.render(find('.metrics'),j)
-  else{
+  const {state:s,progress:p}=j
+  const done=s==='complete', failed=s==='failed', locked=s==='saving'||s==='stopping'
+  const received=done?p.total:p.received||0
+  const percent=done?'100':p.total?Math.min(100,100*received/p.total).toFixed(1):'0'
+  const size=p.total!=null?BDM.size(received)+' / '+BDM.size(p.total):BDM.size(received)
+  const status=done?(j.checked?'校验通过，已提交保存 ':'已提交保存 ')+BDM.size(p.total):
+    s==='scheduled'?new Date(j.startAt).toLocaleString('zh-CN',{hour12:false}):
+    s==='running'?(p.checking?'校验中':p.mode?BDM.size(p.speed||0)+'/s':'正在连接'):BDM.status[s]
+  setText(find('.brief span'),status)
+  setText(find('.transfer span'),done||p.total==null&&!received?j.site:size)
+  setText(find('.transfer span:last-child'),p.total||done?percent+'%':'')
+  find('.meter i').style.width=percent+'%'
+  if(row.expanded&&view==='home') BDM.render(row.metrics,j)
+  if(row.dataset.name!==j.name){
+    row.dataset.name=j.name
     find('b').textContent=j.name
     find('b').title=j.name
-    find('.brief span').textContent=done?(j.checked?'校验通过，已提交保存 ':'已提交保存 ')+BDM.size(progress.total):
-      s==='scheduled'?new Date(j.startAt).toLocaleString('zh-CN',{hour12:false}):BDM.status[s]
   }
-  find('.cmd').textContent=done?'打开文件夹':failed?(j.cached?'重新保存':'重试'):
-    s==='paused'?'继续':s==='scheduled'?'立即开始':'暂停'
+  if(row.dataset.state===s && row.rate===j.speedLimit && row.mode===p.mode && row.error===j.error && row.cached===j.cached)return
+  row.dataset.state=s
+  row.rate=j.speedLimit
+  row.mode=p.mode
+  row.error=j.error
+  row.cached=j.cached
+  setText(find('.cmd'),done?'打开文件夹':failed?(j.cached?'重新保存':'重试'):
+    s==='paused'?'继续':s==='scheduled'?'立即开始':'暂停')
   find('.cmd').hidden=locked
   find('.cmd').disabled=s==='pausing'
-  find('.cmd').title=progress.mode==='single'&&busy?'单路任务继续时从头下载':''
+  find('.cmd').title=p.mode==='single'?'单路任务继续时从头下载':''
   find('.front').hidden=s!=='queued'
   find('.native').hidden=!failed || j.checked
   find('.error').hidden=!failed
   if(failed)find('.error').textContent=j.error
   find('.cancel').hidden=locked
-  find('.cancel').textContent=done||failed?'移除':'取消'
+  setText(find('.cancel'),done||failed?'移除':'取消')
   find('.speedBtn').hidden=locked||failed||done
-  find('.speedBtn').textContent=j.speedLimit?j.speedLimit+' KB/s':'限速'
+  setText(find('.speedBtn'),'限速')
+  find('.speedBtn').toggleAttribute('data-limited',!!j.speedLimit)
+  find('.speedBtn').title=j.speedLimit?j.speedLimit+' KB/s':'不限速'
   if(done||failed||locked){
     find('.confirm').hidden=true
     find('.limitBox').hidden=true
   }
 }
-const order={running:0,pausing:0,saving:1,failed:2,paused:3,queued:4,scheduled:5,complete:6,stopping:7}
 function visible() {
   const query=$('#search').value.trim().toLowerCase(),type=$('#category').value,state=$('#state').value
   return Array.from(items.values()).filter(j=>(!query||(j.name+' '+j.site).toLowerCase().includes(query))&&
     (!type||type===j.category)&&(!state||(state==='waiting'?['scheduled','queued'].includes(j.state):state===j.state)))
-    .sort((a,b)=>order[a.state]-order[b.state])
 }
 function layout() {
-  fitPopup()
   const sorted=visible()
   const ids=new Set(sorted.map(x=>x.id))
   for(const [id,row] of rows)if(!ids.has(id))row.remove()
@@ -1882,11 +2052,12 @@ function layout() {
     if(tasks.children[i]!==row)tasks.insertBefore(row,tasks.children[i]||null)
   })
   $('#none').hidden=sorted.length>0
-  $('#filters').hidden=items.size<2&&sorted.length===items.size
+  $('#none').textContent=items.size?'没有符合条件的任务':'暂无任务'
+  $('#filters').hidden=!items.size
   $('#bulk').hidden=items.size<2
-  $('#clear').hidden=!Array.from(items.values()).some(j=>j.state==='complete')
-  $('#homeBtn').hidden=!items.size
-  if(!items.size&&view==='home')change('add')
+  $('#clear').disabled=!Array.from(items.values()).some(j=>j.state==='complete')
+  $('#pauseAll').disabled=![...items.values()].some(j=>j.state==='running'||j.state==='queued')
+  $('#resumeAll').disabled=![...items.values()].some(j=>j.state==='paused')
 }
 for(const name of ['search','category','state'])$('#'+name).oninput=layout
 function update(m){
@@ -1916,12 +2087,25 @@ function downloadBlob(blob,name) {
 }
 
 function hidePicker(){
+  pickerVersion++
   pickerAbort?.abort()
+  pickerAbort=null
   $('#picker').hidden=true
+  $('#add').hidden=view!=='add'
   entries=[]
   archive=null
   $('#choices').replaceChildren()
   $('#zip').disabled=false
+  $('#grab').disabled=false
+}
+function refreshSelection(){
+  const visible=entries.filter(x=>!x.node.hidden)
+  const selected=entries.filter(x=>x.check.checked).length
+  $('#selectAll').disabled=!visible.length
+  $('#selectAll').textContent=visible.length&&visible.every(x=>x.check.checked)?'取消全选':'全选'
+  $('#pick').disabled=!selected
+  $('#count').textContent=archive?visible.length+' 个文件':'已选 '+selected+' 项'
+  $('.no-results').hidden=!!visible.length
 }
 function filterPicker(){
   const query=$('#find').value.trim().toLowerCase()
@@ -1929,14 +2113,17 @@ function filterPicker(){
   for(const {node,data} of entries){
     node.hidden=!!((kind&&kind!==data.kind)||!node.title.toLowerCase().includes(query))
   }
+  $('#choices').scrollTop=0
+  refreshSelection()
 }
 $('#kind').oninput=filterPicker
 $('#find').oninput=filterPicker
-$('#dismiss').onclick=hidePicker
+$('#dismiss').onclick=()=>{hidePicker();show()}
 $('#selectAll').onclick=()=>{
   const subset=entries.filter(x=>!x.node.hidden)
   const value=!subset.every(x=>x.check.checked)
   for(const e of subset)e.check.checked=value
+  refreshSelection()
 }
 $('#pick').onclick=()=>{
   const links=entries.filter(x=>x.check.checked).map(x=>x.data.url)
@@ -1947,8 +2134,10 @@ $('#pick').onclick=()=>{
   show()
 }
 function picker(data,zip=false) {
+  $('#add').hidden=true
   $('#picker').hidden=false
   $('#find').value=''
+  $('#find').placeholder=zip?'搜索压缩包':'搜索文件名或链接'
   $('#kind').value=''
   for(const id of ['kind','pick','selectAll'])$('#'+id).hidden=zip
   const fragment=document.createDocumentFragment()
@@ -1957,10 +2146,12 @@ function picker(data,zip=false) {
     const check=document.createElement('input')
     check.type='checkbox'
     const label=document.createElement('span')
+    const kind=document.createElement('em')
     if(zip){
       node.type='button'
       node.title=label.textContent=data.path
-      node.append(label,BDM.size(data.size))
+      kind.textContent=BDM.size(data.size)
+      node.append(label,kind)
       node.onclick=async()=>{
         const signal=pickerAbort.signal
         try{
@@ -1972,36 +2163,56 @@ function picker(data,zip=false) {
         finally{node.disabled=false}
       }
     }else{
+      check.onchange=refreshSelection
       node.title=data.label+' '+data.url
       label.textContent=data.label
-      node.append(check,label,data.kind)
+      const path=document.createElement('small')
+      const u=new URL(data.url)
+      path.textContent=u.host+u.pathname
+      label.append(path)
+      kind.textContent=data.kind
+      node.append(check,label,kind)
     }
     fragment.append(node)
     return {data,check,node}
   })
+  const empty=document.createElement('p')
+  empty.className='no-results'
+  empty.textContent='没有符合条件的文件'
+  fragment.append(empty)
   $('#choices').replaceChildren(fragment)
+  $('#choices').scrollTop=0
+  refreshSelection()
+  $('#find').focus({preventScroll:true})
 }
 $('#grab').onclick=async()=>{
   hidePicker()
   show()
-  const entries=await call('page')
-  if(!entries)return
-  if(!entries.length)return show('当前页面没有可用直链')
-  picker(entries)
+  const token=pickerVersion
+  $('#grab').disabled=true
+  const results=await call('page')
+  if(token!==pickerVersion)return
+  $('#grab').disabled=false
+  if(!results)return
+  if(!results.length)return show('当前页面没有可用直链')
+  picker(results)
 }
 $('#zip').onclick=async()=>{
   hidePicker()
+  const token=pickerVersion
   try {
     const urls=parseLinks($('#urls').value)
     if(urls.length!==1)throw new Error('请输入一个 ZIP 直链')
     pickerAbort=new AbortController()
     $('#zip').disabled=true
     show('正在读取 ZIP 目录')
-    archive=await inspectZip(urls[0],pickerAbort.signal)
+    const result=await inspectZip(urls[0],pickerAbort.signal)
+    if(token!==pickerVersion)return
+    archive=result
     picker(archive.entries,true)
     show(archive.entries.length?'点击文件即可单独保存':'压缩包为空')
-  }catch(e){if(e.name!=='AbortError')show(e.message)}
-  finally{$('#zip').disabled=false}
+  }catch(e){if(token===pickerVersion&&e.name!=='AbortError')show(e.message)}
+  finally{if(token===pickerVersion)$('#zip').disabled=false}
 }
 $('#import').onclick=()=>$('#textfile').click()
 $('#textfile').onchange=async e=>{
@@ -2014,7 +2225,7 @@ $('#textfile').onchange=async e=>{
 $('#when').onchange=()=>$('#date').required=!($('#date').hidden=$('#when').value!=='timer')
 $('form').onsubmit=async e=>{
   e.preventDefault()
-  const submit=$('.primary')
+  const submit=$('form button[type=submit]')
   try{
     show()
     const urls=parseLinks($('#urls').value)
@@ -2036,6 +2247,8 @@ $('form').onsubmit=async e=>{
       $('#date').required=false
       $('#options').open=false
       for(const id of ['state','category','search'])$('#'+id).value=''
+      $('#formFields').scrollTop=0
+      $('#taskList').scrollTop=0
       change('home')
       layout()
     }
@@ -2048,12 +2261,11 @@ rt.onMessage.addListener(m=>{
   if(pending)pending.push(m)
   else update(m)
 })
-const [settings,initial]=await Promise.all([call('prefs'),call('list')])
-applyPrefs(settings)
+const initial=await call('list')
 for(const item of initial?.items||[])update({id:item.id,item})
 for(const m of pending)update(m)
 pending=null
-back()
+change(items.size?'home':'add')
 layout()
 }
 
@@ -2134,7 +2346,7 @@ function handoff(file, name) {
 }
 
 let prefs = {...defaults}, sequence = 0
-let overlay, panelReady, lastPill
+let overlay, panelReady, lastPill, focusPanel, previousFocus
 const listeners = new Map()
 function syncCapture() {
   const visible = prefs.floating && !overlay?.isConnected
@@ -2224,17 +2436,48 @@ function openPanel() {
     css.textContent = panelCSS
     const panel = document.createElement('div')
     panel.className = 'panel'
+    panel.setAttribute('role','dialog')
+    panel.setAttribute('aria-modal','true')
+    panel.setAttribute('aria-label','BDM')
     panel.innerHTML = panelHTML
     root.append(css,panel)
+    const manager = root.querySelector('#manager')
+    const settings = root.querySelector('#prefs')
+    focusPanel = () => {
+      const target = !settings.hidden ? settings.querySelector('[aria-pressed=true]') :
+        !root.querySelector('#picker').hidden ? root.querySelector('#find') :
+        manager.querySelector('nav [aria-pressed=true]')
+      target?.focus({preventScroll:true})
+    }
+    settings.hidden = true
+    settings.querySelector('[data-group=files]').hidden = true
+    function exitSettings() {
+      settings.hidden = true
+      manager.hidden = false
+      root.querySelector('#settings').focus({preventScroll:true})
+    }
     const close = () => {
       overlay.remove()
+      if (previousFocus?.isConnected) previousFocus.focus?.({preventScroll:true})
+      previousFocus = null
       syncCapture()
     }
     panel.addEventListener('click',e => { if (e.target === panel) close() })
     for (const type of ['keyup','keydown','keypress','paste','copy','input','click','submit']) {
       root.addEventListener(type,e => {
         e.stopPropagation()
-        if (type === 'keydown' && e.key === 'Escape') close()
+        if (type === 'keydown' && e.key === 'Tab') {
+          const controls = Array.from(root.querySelectorAll('button,input,select,textarea,summary'))
+            .filter(el => el.tabIndex >= 0 && !el.disabled && el.checkVisibility({visibilityProperty:true}))
+          if (controls.length && root.activeElement === (e.shiftKey ? controls[0] : controls.at(-1))) {
+            e.preventDefault()
+            controls.at(e.shiftKey ? -1 : 0).focus()
+          }
+        }
+        if (type === 'keydown' && !e.isComposing && e.key === 'Escape') {
+          if (!settings.hidden) { e.preventDefault(); exitSettings() }
+          else if (root.querySelector('#picker').hidden) close()
+        }
       })
     }
     const doc = {
@@ -2247,16 +2490,27 @@ function openPanel() {
       createDocumentFragment:() => document.createDocumentFragment()
     }
     const api = endpoint('panel')
+    api.inPage = true
     api.extension = {getViews:() => []}
-    api.storage = {onChanged:{addListener() {}}}
     api.tabs = {getCurrent:async() => ({}),remove:close}
+    let settingsReady
+    api.runtime.openOptionsPage = async () => {
+      settingsReady ??= mountSettings(settings,{version,close:exitSettings,send})
+      manager.hidden = true
+      settings.hidden = false
+      settings.scrollTop = 0
+      settings.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+      return settingsReady
+    }
     root.querySelector('#reset').title = '恢复当前页面的默认设置'
     panelReady = installPanel(doc,api)
-    root.querySelector('#grab').hidden = false
   }
-  document.documentElement.append(overlay)
+  if (!overlay.isConnected) {
+    previousFocus = document.activeElement
+    document.documentElement.append(overlay)
+  }
   syncCapture()
-  return panelReady
+  return panelReady.then(() => { if (overlay.isConnected) focusPanel() })
 }
 
 installEngine(endpoint('engine'), Transfer, {storage:{getDirectory:() => ({removeEntry() {}})}},

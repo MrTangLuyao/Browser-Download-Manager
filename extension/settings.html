@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BDM 设置</title>
+  <link rel="icon" href="32.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="settings.css">
+  <script src="stats.js"></script>
+  <script src="options.js" type="module"></script>
+</head>
+<body>
+<section id="prefs" aria-label="BDM 设置">
+  <div class="settings-layout">
+    <div class="identity"><img src="128.png" width="34" height="34" alt=""><strong>BDM 设置</strong><small id="version"></small></div>
+    <button id="back" class="icon" title="关闭设置" aria-label="关闭设置"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <nav aria-label="设置分类">
+      <button data-group="general" aria-controls="general" aria-pressed="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l14 6-6 2-2 7zM14 14l5 5"/></svg>下载接管</button>
+      <button data-group="network" aria-controls="network" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16m7-16v16m7-16v16M3 9h4m3 6h4m3-7h4"/></svg>连接</button>
+      <button data-group="limits" aria-controls="limits" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a9.5 9.5 0 1 1 16 0H4zm8-4 4-6m-4 6h.01"/></svg>限速</button>
+      <button data-group="files" aria-controls="files" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 3h18"/></svg>保存</button>
+    </nav>
+    <button id="reset"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>恢复默认</button>
+    <div class="settings-body">
+      <section id="general">
+        <h1>下载接管</h1>
+        <div class="group">
+          <label class="switch-row"><span>启用<small>自动接管文件链接</small></span><input type="checkbox" id="auto" role="switch" aria-label="启用"></label>
+          <label class="switch-row"><span>网页悬浮进度<small>在网页右下角显示下载进度</small></span><input type="checkbox" id="floating" role="switch" aria-label="网页悬浮进度"></label>
+        </div>
+        <h2>接管规则</h2>
+        <label class="field"><input id="types" type="text" maxlength="1200" autocomplete="off" spellcheck="false" placeholder="例如 pdf mp4 jpg"><span>额外接管的文件后缀</span></label>
+        <label class="field"><input id="skip" type="text" maxlength="1200" autocomplete="off" spellcheck="false" placeholder="例如 example.com"><span>不接管的网站</span></label>
+        <p>多项用空格分隔</p>
+      </section>
+      <section id="network" hidden>
+        <h1>连接</h1>
+        <div class="group">
+          <label class="slider"><span>单文件线程上限</span><output for="limit"></output><span class="rail"><i></i><input id="limit" aria-label="单文件线程上限" type="range" min="1" max="32"></span></label>
+          <label class="slider"><span>同时下载文件数</span><output for="simultaneous"></output><span class="rail"><i></i><input id="simultaneous" aria-label="同时下载文件数" type="range" min="1" max="6"></span></label>
+          <label class="slider"><span>单站任务上限</span><output for="perSite"></output><span class="rail"><i></i><input id="perSite" aria-label="单站任务上限" type="range" min="1" max="6"></span></label>
+          <label class="slider"><span>每段重试次数</span><output for="maxRetries"></output><span class="rail"><i></i><input id="maxRetries" aria-label="每段重试次数" type="range" min="0" max="8"></span></label>
+        </div>
+        <p>刻度表示默认值</p>
+      </section>
+      <section id="limits" hidden>
+        <h1>限速</h1>
+        <label class="field"><input id="globalLimit" type="number" min="0" max="1048576" required placeholder="0"><span>总限速</span><small>KB/s</small></label>
+        <label class="field"><input id="speedLimit" type="number" min="0" max="1048576" required placeholder="0"><span>新任务限速</span><small>KB/s</small></label>
+        <p>总限速由运行中的任务共享，填 0 不限速</p>
+      </section>
+      <section id="files" hidden>
+        <h1>保存</h1>
+        <div class="group">
+          <label class="switch-row"><span>每次询问保存位置</span><input type="checkbox" id="saveAs" role="switch" aria-label="每次询问保存位置"></label>
+          <label class="switch-row"><span>按文件类型分目录</span><input type="checkbox" id="sortFiles" role="switch" aria-label="按文件类型分目录"></label>
+        </div>
+        <h2>下载位置</h2>
+        <label class="field"><input id="folder" type="text" maxlength="60" autocomplete="off" placeholder="留空使用浏览器默认目录"><span>默认下载子目录</span></label>
+        <p id="space"></p>
+      </section>
+    </div>
+    <p id="notice" role="status" class="toast" hidden></p>
+  </div>
+</section>
+</body>
+</html>

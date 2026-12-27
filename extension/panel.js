@@ -1,41 +1,25 @@
 import { parseLinks } from './links.js'
 import { cleanName } from './meta.js'
 import { inspectZip, extractEntry } from './archive.js'
-import { defaults } from './defaults.js'
 
 const $=(s,root=document)=>root.querySelector(s)
 const rt=chrome.runtime
-$('#version').textContent=rt.getManifest().version
 const popup=chrome.extension.getViews({type:'popup'}).includes(window)
 if(popup) document.documentElement.classList.add('popup')
 $('#expand').hidden=!popup
-$('#grab').hidden=!popup
+$('#grab').hidden=!popup && !chrome.inPage
 const style=document.createElement('style')
 style.textContent=BDM.css
 document.head.append(style)
 BDM.ripple(document)
 const tasks=$('#tasks'), items=new Map(), rows=new Map()
-const busyStates=['running','paused','pausing']
-let view, pickerAbort, entries=[], archive, pending=[], prefs={}
-let fitTimer
-function fitPopup(){
-  if(!popup||view!=='home')return
-  clearTimeout(fitTimer)
-  fitTimer=setTimeout(()=>{
-    if(view!=='home'||innerWidth<300)return
-    const root=document.documentElement
-    if(root.scrollWidth>innerWidth)root.style.setProperty('--task-width',innerWidth+'px')
-    if(root.scrollHeight>innerHeight+1){
-      const space=innerHeight-$('header').offsetHeight-$('footer').offsetHeight
-      if(space>150)root.style.setProperty('--task-height',space+'px')
-    }
-  },100)
-}
-if(popup)window.addEventListener('resize',fitPopup)
-const show=(message='')=>{
-  $('#message').hidden=!message
-  $('#message').textContent=message
-  if(message) $('#scroll').scrollTop=0
+let view, pickerAbort, entries=[], archive, pending=[], messageTimer, pickerVersion=0
+function show(message=''){
+  const box=$('#message')
+  clearTimeout(messageTimer)
+  box.hidden=!message
+  box.textContent=message
+  if(message) messageTimer=setTimeout(()=>box.hidden=true,4800)
 }
 async function call(cmd,options={}) {
   try {
@@ -46,97 +30,52 @@ async function call(cmd,options={}) {
 }
 
 function change(next) {
-  if(next!=='add') hidePicker()
+  hidePicker()
   show()
   view=next
-  fitPopup()
-  for(const id of ['home','prefs','add']) $('#'+id).hidden=id!==view
-  $('#homeBtn').hidden=!items.size
-  $('#homeBtn').classList.toggle('active',view==='home')
-  $('#addBtn').classList.toggle('active',view==='add')
-  $('#settings').classList.toggle('active',view==='prefs')
-  $('h1').textContent=view==='prefs'?'BDM 设置':view==='add'?'BDM 新建下载':'BDM 下载管理'
-  $('#scroll').scrollTop=0
-  if(next==='prefs' && navigator.storage?.estimate) navigator.storage.estimate().then(({quota,usage})=>{
-    $('#space').textContent='可用临时空间约 '+BDM.size(quota-usage)
-  })
+  if(next==='home'){
+    for(const [id,row] of rows)if(row.expanded)draw(items.get(id))
+  }
+  for(const id of ['home','add']) $('#'+id).hidden=id!==view
+  $('#homeBtn').setAttribute('aria-pressed',String(view==='home'))
+  $('#addBtn').setAttribute('aria-pressed',String(view==='add'))
 }
-function back() {change(items.size?'home':'add')}
-$('#back').onclick=back
-$('#settings').onclick=()=>view==='prefs'?back():change('prefs')
-$('#addBtn').onclick=()=>{change('add');$('#urls').focus()}
-$('#homeBtn').onclick=back
+$('#settings').onclick=()=>rt.openOptionsPage().catch(err=>show(err.message))
+$('#addBtn').onclick=()=>{change('add');$('#urls').focus({preventScroll:true})}
+$('#homeBtn').onclick=()=>change('home')
 $('#close').onclick=()=>{
-  if(view==='prefs'||(view==='add'&&items.size))back()
-  else if(popup)window.close()
+  if(popup)window.close()
   else chrome.tabs.getCurrent().then(t=>chrome.tabs.remove(t.id))
 }
 $('#expand').onclick=()=>chrome.tabs.create({url:rt.getURL('panel.html')})
 $('#library').onclick=()=>call('downloads')
-function tab(id) {
-  for (const b of document.querySelectorAll('nav button')){
-    b.setAttribute('aria-pressed',String(b.dataset.group===id))
-    b.classList.toggle('active',b.dataset.group===id)
-    $('#'+b.dataset.group).hidden=b.dataset.group!==id
+$('form').addEventListener('invalid',e=>{
+  if(e.target.id==='urls')$('#options').open=false
+  if(e.target.id==='rate')$('#options').open=true
+},true)
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||e.isComposing)return
+  if(!$('#picker').hidden){
+    e.preventDefault()
+    hidePicker()
+    show()
   }
-}
-for(const b of document.querySelectorAll('nav button')) b.onclick=()=>tab(b.dataset.group)
-tab('general')
-const marks=defaults
-$('#limit').max=defaults.limit
-function paintSlider(el) {
-  const span=+el.max- +el.min
-  const at=(+el.value- +el.min)/span
-  const mark=(marks[el.id]- +el.min)/span
-  const track=el.parentNode
-  track.style.setProperty('--origin',mark)
-  track.style.setProperty('--left',Math.min(at,mark))
-  track.style.setProperty('--right',1-Math.max(at,mark))
-  track.parentElement.classList.toggle('changed',at!==mark)
-  $('output[for="'+el.id+'"]').textContent=el.value
-}
-function applyPrefs(obj) {
-  if(!obj)return
-  prefs=obj
-  for(const [key,value] of Object.entries(obj)){
-    const input=document.getElementById(key)
-    if(!input)continue
-    if(typeof value==='boolean') input.checked=value
-    else input.value=value
-    if(input.type==='range')paintSlider(input)
-  }
-}
-$('#reset').onclick=async()=>applyPrefs(await call('reset'))
-for(const el of document.querySelectorAll('#prefs input')){
-  if(el.type==='range') {
-    const track=document.createElement('div')
-    track.className='rail'
-    el.replaceWith(track)
-    track.append(document.createElement('i'),el)
-    el.oninput=()=>paintSlider(el)
-    el.title='默认值 '+marks[el.id]
-  }
-  el.onchange=async()=>{
-    if(!el.reportValidity())return
-    const value=el.type==='checkbox'?el.checked:el.type==='text'?el.value:+el.value
-    applyPrefs(await call('prefsSet',{[el.id]:value}))
-  }
-}
-chrome.storage.onChanged.addListener((changes,area)=>{
-  if(area==='session')call('prefs').then(applyPrefs)
 })
 
 const control=(action,id,options)=>call('control',{action,id,...options})
 function rowFor(id) {
   const row=document.importNode($('#task').content.firstElementChild,true)
   const find=sel=>$(sel,row)
-  const metrics=BDM.create()
-  row.prepend(metrics)
-  const buttons=Array.from(find('.actions').children)
-  row.placeActions=busy=>{
-    const target=find(busy?'.bar':'.actions')
-    if(buttons[0].parentNode!==target)target.append(...buttons)
-    find('.actions').hidden=!!busy
+  const details=find('.details')
+  details.onclick=()=>{
+    row.expanded=!row.expanded
+    details.setAttribute('aria-expanded',String(row.expanded))
+    if(!row.metrics){
+      row.metrics=BDM.create()
+      row.append(row.metrics)
+    }
+    row.metrics.hidden=!row.expanded
+    if(row.expanded)draw(items.get(id))
   }
   const confirm=find('.confirm')
   const limit=find('.limitBox')
@@ -182,50 +121,64 @@ function rowFor(id) {
   rows.set(id,row)
   return row
 }
+function setText(el,text){
+  if(el.firstChild?.nodeType===3) {
+    if(el.firstChild.data!==text)el.firstChild.data=text
+  } else el.prepend(text)
+}
 function draw(j) {
   const row=rows.get(j.id)||rowFor(j.id)
   const find=sel=>$(sel,row)
-  const s=j.state, progress=j.progress
-  const done=s==='complete', failed=s==='failed', busy=busyStates.includes(s)&&j.progress.mode
-  const locked=['saving','stopping'].includes(s)
-  row.dataset.state=s
-  row.placeActions(busy)
-  find('.brief').hidden=!!busy
-  find('.metrics').hidden=!busy
-  if(busy)BDM.render(find('.metrics'),j)
-  else{
+  const {state:s,progress:p}=j
+  const done=s==='complete', failed=s==='failed', locked=s==='saving'||s==='stopping'
+  const received=done?p.total:p.received||0
+  const percent=done?'100':p.total?Math.min(100,100*received/p.total).toFixed(1):'0'
+  const size=p.total!=null?BDM.size(received)+' / '+BDM.size(p.total):BDM.size(received)
+  const status=done?(j.checked?'校验通过，已保存 ':'已保存 ')+BDM.size(p.total):
+    s==='scheduled'?new Date(j.startAt).toLocaleString('zh-CN',{hour12:false}):
+    s==='running'?(p.checking?'校验中':p.mode?BDM.size(p.speed||0)+'/s':'正在连接'):BDM.status[s]
+  setText(find('.brief span'),status)
+  setText(find('.transfer span'),done||p.total==null&&!received?j.site:size)
+  setText(find('.transfer span:last-child'),p.total||done?percent+'%':'')
+  find('.meter i').style.width=percent+'%'
+  if(row.expanded&&view==='home') BDM.render(row.metrics,j)
+  if(row.dataset.name!==j.name){
+    row.dataset.name=j.name
     find('b').textContent=j.name
     find('b').title=j.name
-    find('.brief span').textContent=done?(j.checked?'校验通过，已保存 ':'已保存 ')+BDM.size(progress.total):
-      s==='scheduled'?new Date(j.startAt).toLocaleString('zh-CN',{hour12:false}):BDM.status[s]
   }
-  find('.cmd').textContent=done?'打开文件夹':failed?(j.cached?'重新保存':'重试'):
-    s==='paused'?'继续':s==='scheduled'?'立即开始':'暂停'
+  if(row.dataset.state===s && row.rate===j.speedLimit && row.mode===p.mode && row.error===j.error && row.cached===j.cached)return
+  row.dataset.state=s
+  row.rate=j.speedLimit
+  row.mode=p.mode
+  row.error=j.error
+  row.cached=j.cached
+  setText(find('.cmd'),done?'打开文件夹':failed?(j.cached?'重新保存':'重试'):
+    s==='paused'?'继续':s==='scheduled'?'立即开始':'暂停')
   find('.cmd').hidden=locked
   find('.cmd').disabled=s==='pausing'
-  find('.cmd').title=progress.mode==='single'&&busy?'单路任务继续时从头下载':''
+  find('.cmd').title=p.mode==='single'?'单路任务继续时从头下载':''
   find('.front').hidden=s!=='queued'
   find('.native').hidden=!failed || j.checked
   find('.error').hidden=!failed
   if(failed)find('.error').textContent=j.error
   find('.cancel').hidden=locked
-  find('.cancel').textContent=done||failed?'移除':'取消'
+  setText(find('.cancel'),done||failed?'移除':'取消')
   find('.speedBtn').hidden=locked||failed||done
-  find('.speedBtn').textContent=j.speedLimit?j.speedLimit+' KB/s':'限速'
+  setText(find('.speedBtn'),'限速')
+  find('.speedBtn').toggleAttribute('data-limited',!!j.speedLimit)
+  find('.speedBtn').title=j.speedLimit?j.speedLimit+' KB/s':'不限速'
   if(done||failed||locked){
     find('.confirm').hidden=true
     find('.limitBox').hidden=true
   }
 }
-const order={running:0,pausing:0,saving:1,failed:2,paused:3,queued:4,scheduled:5,complete:6,stopping:7}
 function visible() {
   const query=$('#search').value.trim().toLowerCase(),type=$('#category').value,state=$('#state').value
   return Array.from(items.values()).filter(j=>(!query||(j.name+' '+j.site).toLowerCase().includes(query))&&
     (!type||type===j.category)&&(!state||(state==='waiting'?['scheduled','queued'].includes(j.state):state===j.state)))
-    .sort((a,b)=>order[a.state]-order[b.state])
 }
 function layout() {
-  fitPopup()
   const sorted=visible()
   const ids=new Set(sorted.map(x=>x.id))
   for(const [id,row] of rows)if(!ids.has(id))row.remove()
@@ -234,11 +187,12 @@ function layout() {
     if(tasks.children[i]!==row)tasks.insertBefore(row,tasks.children[i]||null)
   })
   $('#none').hidden=sorted.length>0
-  $('#filters').hidden=items.size<2&&sorted.length===items.size
+  $('#none').textContent=items.size?'没有符合条件的任务':'暂无任务'
+  $('#filters').hidden=!items.size
   $('#bulk').hidden=items.size<2
-  $('#clear').hidden=!Array.from(items.values()).some(j=>j.state==='complete')
-  $('#homeBtn').hidden=!items.size
-  if(!items.size&&view==='home')change('add')
+  $('#clear').disabled=!Array.from(items.values()).some(j=>j.state==='complete')
+  $('#pauseAll').disabled=![...items.values()].some(j=>j.state==='running'||j.state==='queued')
+  $('#resumeAll').disabled=![...items.values()].some(j=>j.state==='paused')
 }
 for(const name of ['search','category','state'])$('#'+name).oninput=layout
 function update(m){
@@ -268,12 +222,25 @@ function downloadBlob(blob,name) {
 }
 
 function hidePicker(){
+  pickerVersion++
   pickerAbort?.abort()
+  pickerAbort=null
   $('#picker').hidden=true
+  $('#add').hidden=view!=='add'
   entries=[]
   archive=null
   $('#choices').replaceChildren()
   $('#zip').disabled=false
+  $('#grab').disabled=false
+}
+function refreshSelection(){
+  const visible=entries.filter(x=>!x.node.hidden)
+  const selected=entries.filter(x=>x.check.checked).length
+  $('#selectAll').disabled=!visible.length
+  $('#selectAll').textContent=visible.length&&visible.every(x=>x.check.checked)?'取消全选':'全选'
+  $('#pick').disabled=!selected
+  $('#count').textContent=archive?visible.length+' 个文件':'已选 '+selected+' 项'
+  $('.no-results').hidden=!!visible.length
 }
 function filterPicker(){
   const query=$('#find').value.trim().toLowerCase()
@@ -281,14 +248,17 @@ function filterPicker(){
   for(const {node,data} of entries){
     node.hidden=!!((kind&&kind!==data.kind)||!node.title.toLowerCase().includes(query))
   }
+  $('#choices').scrollTop=0
+  refreshSelection()
 }
 $('#kind').oninput=filterPicker
 $('#find').oninput=filterPicker
-$('#dismiss').onclick=hidePicker
+$('#dismiss').onclick=()=>{hidePicker();show()}
 $('#selectAll').onclick=()=>{
   const subset=entries.filter(x=>!x.node.hidden)
   const value=!subset.every(x=>x.check.checked)
   for(const e of subset)e.check.checked=value
+  refreshSelection()
 }
 $('#pick').onclick=()=>{
   const links=entries.filter(x=>x.check.checked).map(x=>x.data.url)
@@ -299,8 +269,10 @@ $('#pick').onclick=()=>{
   show()
 }
 function picker(data,zip=false) {
+  $('#add').hidden=true
   $('#picker').hidden=false
   $('#find').value=''
+  $('#find').placeholder=zip?'搜索压缩包':'搜索文件名或链接'
   $('#kind').value=''
   for(const id of ['kind','pick','selectAll'])$('#'+id).hidden=zip
   const fragment=document.createDocumentFragment()
@@ -309,10 +281,12 @@ function picker(data,zip=false) {
     const check=document.createElement('input')
     check.type='checkbox'
     const label=document.createElement('span')
+    const kind=document.createElement('em')
     if(zip){
       node.type='button'
       node.title=label.textContent=data.path
-      node.append(label,BDM.size(data.size))
+      kind.textContent=BDM.size(data.size)
+      node.append(label,kind)
       node.onclick=async()=>{
         const signal=pickerAbort.signal
         try{
@@ -324,36 +298,56 @@ function picker(data,zip=false) {
         finally{node.disabled=false}
       }
     }else{
+      check.onchange=refreshSelection
       node.title=data.label+' '+data.url
       label.textContent=data.label
-      node.append(check,label,data.kind)
+      const path=document.createElement('small')
+      const u=new URL(data.url)
+      path.textContent=u.host+u.pathname
+      label.append(path)
+      kind.textContent=data.kind
+      node.append(check,label,kind)
     }
     fragment.append(node)
     return {data,check,node}
   })
+  const empty=document.createElement('p')
+  empty.className='no-results'
+  empty.textContent='没有符合条件的文件'
+  fragment.append(empty)
   $('#choices').replaceChildren(fragment)
+  $('#choices').scrollTop=0
+  refreshSelection()
+  $('#find').focus({preventScroll:true})
 }
 $('#grab').onclick=async()=>{
   hidePicker()
   show()
-  const entries=await call('page')
-  if(!entries)return
-  if(!entries.length)return show('当前页面没有可用直链')
-  picker(entries)
+  const token=pickerVersion
+  $('#grab').disabled=true
+  const results=await call('page')
+  if(token!==pickerVersion)return
+  $('#grab').disabled=false
+  if(!results)return
+  if(!results.length)return show('当前页面没有可用直链')
+  picker(results)
 }
 $('#zip').onclick=async()=>{
   hidePicker()
+  const token=pickerVersion
   try {
     const urls=parseLinks($('#urls').value)
     if(urls.length!==1)throw new Error('请输入一个 ZIP 直链')
     pickerAbort=new AbortController()
     $('#zip').disabled=true
     show('正在读取 ZIP 目录')
-    archive=await inspectZip(urls[0],pickerAbort.signal)
+    const result=await inspectZip(urls[0],pickerAbort.signal)
+    if(token!==pickerVersion)return
+    archive=result
     picker(archive.entries,true)
     show(archive.entries.length?'点击文件即可单独保存':'压缩包为空')
-  }catch(e){if(e.name!=='AbortError')show(e.message)}
-  finally{$('#zip').disabled=false}
+  }catch(e){if(token===pickerVersion&&e.name!=='AbortError')show(e.message)}
+  finally{if(token===pickerVersion)$('#zip').disabled=false}
 }
 $('#import').onclick=()=>$('#textfile').click()
 $('#textfile').onchange=async e=>{
@@ -366,7 +360,7 @@ $('#textfile').onchange=async e=>{
 $('#when').onchange=()=>$('#date').required=!($('#date').hidden=$('#when').value!=='timer')
 $('form').onsubmit=async e=>{
   e.preventDefault()
-  const submit=$('.primary')
+  const submit=$('form button[type=submit]')
   try{
     show()
     const urls=parseLinks($('#urls').value)
@@ -388,6 +382,8 @@ $('form').onsubmit=async e=>{
       $('#date').required=false
       $('#options').open=false
       for(const id of ['state','category','search'])$('#'+id).value=''
+      $('#formFields').scrollTop=0
+      $('#taskList').scrollTop=0
       change('home')
       layout()
     }
@@ -400,10 +396,9 @@ rt.onMessage.addListener(m=>{
   if(pending)pending.push(m)
   else update(m)
 })
-const [settings,initial]=await Promise.all([call('prefs'),call('list')])
-applyPrefs(settings)
+const initial=await call('list')
 for(const item of initial?.items||[])update({id:item.id,item})
 for(const m of pending)update(m)
 pending=null
-back()
+change(items.size?'home':'add')
 layout()

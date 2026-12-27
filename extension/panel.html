@@ -3,101 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BDM Browser Download Manager</title>
+  <title>BDM 下载管理</title>
   <link rel="icon" href="32.png">
+  <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="panel.css">
   <script src="stats.js"></script>
   <script src="panel.js" type="module"></script>
 </head>
 <body>
-<main>
-  <header><h1>BDM 下载管理</h1><button id="close" title="关闭" aria-label="关闭"><svg width="18" height="18" viewBox="0 0 18 18"><path d="m2 2 14 14M2 16 16 2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></header>
+<main id="manager">
+  <header>
+    <div class="brand"><img src="128.png" width="28" height="28" alt="">BDM</div>
+    <nav aria-label="下载管理">
+      <button id="addBtn" aria-controls="add" aria-pressed="true">新建下载</button>
+      <button id="homeBtn" aria-controls="home" aria-pressed="false">任务</button>
+    </nav>
+    <div class="utilities">
+      <button id="library" class="icon" aria-label="下载记录" title="下载记录"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11a8.6 8.6 0 1 1 .9 5M3.5 5.8V11h5.2M12 7.5V12l3 2"/></svg></button>
+      <button id="expand" class="icon" aria-label="独立窗口" title="独立窗口"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h7v7m0-7L10 14m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg></button>
+      <button id="settings" class="icon" aria-label="设置" title="设置"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.9h4l.65 2.35 2.1 1.22 2.35-.57 2 3.4-1.7 1.8v2.1l1.7 1.75-2 3.4-2.35-.59-2.1 1.22L14 21.3h-4l-.65-2.32-2.1-1.22-2.35.59-2-3.4 1.7-1.75v-2.1L2.9 9.3l2-3.4 2.35.57 2.1-1.22L10 2.9zM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0"/></svg></button>
+      <button id="close" class="icon" aria-label="关闭" title="关闭"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </header>
   <div id="scroll">
-    <p id="message" role="alert" hidden></p>
-    <section id="home">
+    <section id="home" hidden>
       <div id="filters" hidden>
-        <input id="search" type="search" placeholder="搜索文件或来源">
+        <label class="search"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5 21 21"/></svg><input id="search" type="search" placeholder="搜索文件或来源" aria-label="搜索文件或来源"></label>
         <select id="state" aria-label="状态"><option value="">全部状态</option><option value="running">下载中</option><option value="waiting">等待中</option><option value="paused">已暂停</option><option value="failed">失败</option><option value="complete">已完成</option></select>
         <select id="category" aria-label="分类"><option value="">全部类型</option><option>压缩包</option><option>程序</option><option>文档</option><option>视频</option><option>音频</option><option>图片</option><option>其他</option></select>
       </div>
-      <div id="tasks"></div>
-      <p id="none" hidden>没有符合条件的任务</p>
+      <div class="scrollable" id="taskList">
+        <div id="tasks"></div>
+        <p id="none" hidden>暂无任务</p>
+      </div>
       <div id="bulk" hidden>
-        <button id="pauseAll">全部暂停</button><button id="resumeAll">全部继续</button><button id="saveList" title="导出原始链接，可能包含私人访问参数">导出链接</button><button id="clear">清除已完成</button>
+        <button id="pauseAll">全部暂停</button><button id="resumeAll">全部继续</button>
+        <button id="saveList" title="导出原始链接，可能包含私人访问参数">导出链接</button><button id="clear">清除已完成</button>
       </div>
     </section>
-    <section id="add" hidden>
-      <form>
-        <textarea id="urls" rows="3" placeholder="粘贴文件链接，每行一个" aria-label="下载链接" spellcheck="false" required></textarea>
-        <div class="tools">
-          <button type="button" id="grab">当前页面</button><button type="button" id="import">导入文本</button><button type="button" id="zip">查看 ZIP</button>
-          <input id="textfile" type="file" accept=".txt,.lst,.csv" hidden>
+    <section id="add">
+      <form autocomplete="off">
+        <div class="form-page">
+        <div class="scrollable" id="formFields">
+          <label class="field urls">
+            <textarea id="urls" rows="4" placeholder="每行一个链接" spellcheck="false" required></textarea>
+            <span>下载链接</span>
+          </label>
+          <div class="tools">
+            <button type="button" id="grab"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-3M3 12h18"/></svg>当前页面</button>
+            <button type="button" id="import"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-6-6zm0 0v6h6m-7 9v-6m-3 3 3-3 3 3"/></svg>导入文本</button>
+            <button type="button" id="zip"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></svg>查看 ZIP</button>
+            <input id="textfile" type="file" accept=".txt,.lst,.csv" hidden>
+          </div>
         </div>
-        <div id="picker" hidden>
-          <div class="tools"><input type="search" id="find" placeholder="搜索"><select id="kind" aria-label="链接类型"><option value="">全部</option><option>文件</option><option>视频</option><option>音频</option><option>图片</option><option>网页</option></select>
-            <button type="button" id="selectAll">全选</button><button type="button" id="pick">添加</button><button type="button" id="dismiss">关闭</button></div>
-          <div id="choices"></div>
+          <label class="field name"><input id="filename" type="text" maxlength="180" placeholder="默认使用原文件名"><span>文件名</span></label>
+          <details id="options">
+            <summary>下载选项<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="option-fields scrollable">
+              <label class="field"><input id="subdir" type="text" maxlength="60" placeholder="跟随设置"><span>下载子目录</span></label>
+              <label class="field"><input id="rate" type="number" min="0" max="1048576" placeholder="0 表示不限速"><span>单任务限速</span><small>KB/s</small></label>
+              <label class="field"><input id="hash" type="text" spellcheck="false" placeholder="仅限单个文件"><span>SHA256 校验值</span></label>
+            </div>
+          </details>
         </div>
-        <details id="options">
-          <summary>下载选项</summary>
-          <label>文件名<input id="filename" type="text" placeholder="使用原文件名" maxlength="180"></label>
-          <label>下载子目录<input id="subdir" type="text" placeholder="跟随设置" maxlength="60"></label>
-          <label>单任务限速<input id="rate" type="number" min="0" max="1048576" placeholder="默认值，单位 KB/s"></label>
-          <label>SHA256<input id="hash" type="text" placeholder="可选，仅限单个文件" spellcheck="false"></label>
-          <p>批量编号可写为 file[001-010].zip</p>
-        </details>
-        <div class="start"><select id="when" aria-label="启动方式"><option value="now">立即开始</option><option value="hold">暂不开始</option><option value="timer">定时开始</option></select>
-          <input type="datetime-local" id="date" hidden><button type="submit" class="primary">下载</button>
+        <div class="start">
+          <select id="when" aria-label="启动方式"><option value="now">立即开始</option><option value="hold">暂不开始</option><option value="timer">定时开始</option></select>
+          <input type="datetime-local" id="date" aria-label="开始时间" hidden>
+          <button type="submit" class="primary"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>下载</button>
         </div>
       </form>
     </section>
-    <section id="prefs" hidden>
-      <div class="identity">
-        <img src="128.png" alt="" width="42" height="42"><div><strong>BDM 设置</strong><small id="version"></small><p>Browser Download Manager</p></div>
-        <label class="master" title="自动接管下载链接，关闭后仍可手动下载">启用<input type="checkbox" id="auto" role="switch" aria-label="启用自动接管"></label>
+    <section id="picker" hidden>
+      <div class="tools">
+        <button id="dismiss" class="icon" aria-label="返回" title="返回"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <label class="search"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5 21 21"/></svg><input type="search" id="find" placeholder="搜索链接" aria-label="搜索"></label>
+        <select id="kind" aria-label="链接类型"><option value="">全部</option><option>文件</option><option>视频</option><option>音频</option><option>图片</option><option>网页</option></select>
       </div>
-      <nav><button data-group="general">接管</button><button data-group="network">连接</button><button data-group="limits">限速</button><button data-group="files">保存</button></nav>
-      <div class="group" id="general">
-        <label>网页悬浮进度<input type="checkbox" role="switch" id="floating"></label>
-        <label class="stack">额外接管的后缀<input id="types" placeholder="例如 pdf mp4 jpg"></label>
-        <label class="stack">不接管的网站<input id="skip" placeholder="域名用空格分隔"></label>
-      </div>
-      <div id="network" hidden>
-        <div class="group">
-        <label class="slider">单文件线程上限<output for="limit"></output><input id="limit" type="range" min="1" max="32"></label>
-        <label class="slider">同时下载文件数<output for="simultaneous"></output><input id="simultaneous" type="range" min="1" max="6"></label>
-        <label class="slider">单站任务上限<output for="perSite"></output><input id="perSite" type="range" min="1" max="6"></label>
-        <label class="slider">每段重试次数<output for="maxRetries"></output><input id="maxRetries" type="range" min="0" max="8"></label>
-        </div>
-        <p class="hint">刻度表示默认值，高亮区间表示调整幅度。</p>
-      </div>
-      <div id="limits" hidden>
-        <div class="group caps">
-          <label>总限速<span><input id="globalLimit" type="number" min="0" max="1048576">KB/s</span></label>
-          <label>新任务限速<span><input id="speedLimit" type="number" min="0" max="1048576">KB/s</span></label>
-        </div>
-        <p class="hint">总限速立即生效，由所有下载任务共享。<br>新任务限速按文件计算。填 0 表示不限速。</p>
-      </div>
-      <div class="group" id="files" hidden>
-        <label>每次询问保存位置<input type="checkbox" role="switch" id="saveAs"></label>
-        <label>按文件类型分目录<input type="checkbox" role="switch" id="sortFiles"></label>
-        <label class="stack">默认下载子目录<input id="folder" maxlength="60" placeholder="留空使用浏览器默认目录"></label>
-        <p id="space"></p>
-      </div>
-      <div class="prefs-actions"><button id="reset" title="重启浏览器后也会恢复默认值">恢复默认</button><button id="back">返回</button></div>
+      <div class="scrollable" id="choices"></div>
+      <div class="pick-bar"><button id="selectAll">全选</button><span id="count"></span><button id="pick" class="primary">添加</button></div>
     </section>
   </div>
-  <footer><button id="homeBtn">任务</button><button id="addBtn">新建下载</button><button id="library">下载记录</button><button id="expand">独立窗口</button><button id="settings">设置</button></footer>
+  <p id="message" class="toast" role="alert" hidden></p>
 </main>
 <template id="task">
   <article>
     <div class="brief"><b></b><span></span></div>
+    <div class="meter"><i></i></div>
+    <div class="transfer"><span></span><span></span></div>
     <div class="error" hidden></div>
     <div class="actions">
+      <button class="details" aria-expanded="false">详情<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
       <button class="cmd"></button><button class="front">优先下载</button><button class="native">浏览器下载</button>
       <button class="speedBtn">限速</button><button class="copy">复制链接</button><button class="cancel"></button>
     </div>
-    <div class="limitBox" hidden><label>限速 KB/s<input type="number" min="0" max="1048576" title="0 表示不限速"></label><button>应用</button></div>
+    <div class="limitBox" hidden><label class="field"><input type="number" min="0" max="1048576" required placeholder="0 表示不限速"><span>限速</span><small>KB/s</small></label><button class="primary">应用</button></div>
     <div class="confirm" hidden><span>取消下载并清理临时文件？</span><button>保留</button><button class="danger">取消下载</button></div>
   </article>
 </template>

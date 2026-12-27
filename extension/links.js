@@ -4,9 +4,11 @@ import { httpUrl } from './meta.js'
 export function collectPageLinks() {
   const links = new Map()
   function add(raw, el, hint) {
-    if (!raw || !raw.trim() || raw.trimStart().startsWith('#') || raw.length > 32768) return
+    if (!raw || links.size >= 500 || raw.length > 32768) return
+    raw = raw.trim()
+    if (!raw || raw.startsWith('#') || /^(?:null|undefined|about:blank)$/i.test(raw) || /[\p{Cc}\\]|\{\{|\$\{/u.test(raw)) return
     let u
-    try { u = new URL(raw, document.baseURI) } catch { return }
+    try { u = new URL(raw, el.baseURI || document.baseURI) } catch { return }
     if (!/^https?:$/.test(u.protocol) || u.username || u.password) return
     u.hash = ''
     const url = u.href
@@ -20,26 +22,14 @@ export function collectPageLinks() {
        /^(png|jpe?g|gif|svg|bmp|webp|avif|tiff?|ico|heic|jxl)$/i.test(ext) ? '图片' :
        el.hasAttribute('download') || (ext && !/^(s?html?|xhtml|php\d*|aspx?|jsp|do|action|cgi)$/i.test(ext)) ? '文件' : '网页')
     const old = links.get(url)
-    if (old && (!hint || old.kind === hint)) return
-    const title = el.download || el.alt || el.title || el.getAttribute('aria-label') ||
-      (el.localName === 'a' && el.textContent) || ''
+    if (old && (old.kind === kind || (!hint && old.kind !== '网页'))) return
+    const title = el.getAttribute('download') || el.getAttribute('alt') || el.getAttribute('title') ||
+      el.getAttribute('aria-label') || (el.localName === 'a' && el.textContent) || ''
     const label = title.slice(0, 256).replace(/\s+/g, ' ').trim() || old?.label || name || u.hostname
     links.set(url, {url, label:label.slice(0, 160), kind})
   }
-  for (const el of document.querySelectorAll('a[href],video,audio,img,source')) {
-    if (links.size >= 500) break
-    const tag = el.localName
-    if (tag === 'a') {
-      add(el.getAttribute('href'), el)
-      continue
-    }
-    const owner = tag === 'source' ? el.parentElement?.localName : tag
-    const hint = owner === 'video' ? '视频' : owner === 'audio' ? '音频' :
-      owner === 'img' || owner === 'picture' ? '图片' : ''
-    add(el.currentSrc, el, hint)
-    if (links.size < 500) add(el.getAttribute('src'), el, hint)
-    if (links.size < 500) add(el.getAttribute('poster'), el, '图片')
-    const srcset = el.getAttribute('srcset') || ''
+  function alternatives(srcset, el) {
+    if (!srcset) return
     const token = /[^\s,]\S*/g
     let m
     while (links.size < 500 && (m = token.exec(srcset))) {
@@ -51,6 +41,52 @@ export function collectPageLinks() {
       }
     }
   }
+  function inspect(el) {
+    const tag = el.localName
+    if (tag === 'a' || tag === 'area') {
+      add(el.getAttribute('href'), el)
+      return
+    }
+    const owner = tag === 'source' ? el.parentElement?.localName : tag
+    const hint = owner === 'video' ? '视频' : owner === 'audio' ? '音频' :
+      owner === 'img' || owner === 'picture' ? '图片' : ''
+    if (!hint || tag === 'picture') return
+    add(el.currentSrc, el, hint)
+    add(el.getAttribute('src'), el, hint)
+    if (tag === 'video') add(el.getAttribute('poster'), el, '图片')
+    for (const key of ['data-src','data-lazy-src','data-original','data-original-src','data-actualsrc','data-lazy']) {
+      const value = el.getAttribute(key)?.trim()
+      if (value && /^(?:https?:\/\/|\.{0,2}\/)|^[^\s:?#]+[/.]/i.test(value)) add(value, el, hint)
+    }
+    if (hint === '图片') {
+      for (const key of ['srcset','data-srcset','data-lazy-srcset']) alternatives(el.getAttribute(key), el)
+    }
+  }
+
+  // 选区先入列，其余仍按页面顺序收集。只访问当前文档和开放的影子树。
+  function scan(root, range) {
+    if (!document.createTreeWalker) {
+      for (const el of root.querySelectorAll('a[href],area[href],video,audio,img,source')) inspect(el)
+      return
+    }
+    const walkers = [document.createTreeWalker(root, 1)]
+    if (root.nodeType === 1) inspect(root)
+    while (walkers.length && links.size < 500) {
+      const el = walkers.at(-1).nextNode()
+      if (!el) { walkers.pop(); continue }
+      if (range && !range.intersectsNode(el)) continue
+      inspect(el)
+      if (el.shadowRoot) walkers.push(document.createTreeWalker(el.shadowRoot, 1))
+    }
+  }
+  const selection = document.getSelection?.()
+  if (selection?.rangeCount && !selection.isCollapsed) {
+    const range = selection.getRangeAt(0)
+    const node = range.commonAncestorContainer
+    const root = node.nodeType === 3 ? node.parentElement : node
+    if (root) scan(root.closest?.('a[href]') || root, range)
+  }
+  scan(document)
   return [...links.values()]
 }
 

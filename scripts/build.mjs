@@ -15,9 +15,9 @@ const home = 'https://github.com/' + repo
 const raw = 'https://raw.githubusercontent.com/' + repo + '/main/'
 const path = 'userscript/browser-download-manager.user.js'
 const icon = readFileSync(new URL('../extension/128.png',import.meta.url)).toString('base64')
-const body = file('panel.html').split('<body>')[1].split('</body>')[0]
-const html = replace(body, 'src="128.png"', 'src="data:image/png;base64,' + icon + '"')
-const css = replace(file('panel.css'), ':root{', '.panel{') + '\n' + read('scripts/panel.css')
+const body = name => file(name+'.html').split('<body>')[1].split('</body>')[0]
+const html = (body('panel')+body('settings')).replaceAll('src="128.png"', 'src="data:image/png;base64,' + icon + '"')
+const css = [replace(file('base.css'), ':root{', '.panel{'), file('panel.css'), file('settings.css'), read('scripts/panel.css')].join('\n')
 const header = `// ==UserScript==
 // @name         BDM Browser Download Manager
 // @namespace    ${home}
@@ -51,6 +51,7 @@ const version = ${JSON.stringify(version)}
 const panelHTML = ${JSON.stringify(html)}
 const panelCSS = ${JSON.stringify(css)}
 ${js('defaults')}
+${js('settings')}
 ${js('meta')}
 ${js('links')}
 ${js('sha256')}
